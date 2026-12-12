@@ -612,6 +612,7 @@ class ProgressDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isFemaleTheme = studentGender.toLowerCase() == 'female';
+    final avatarAsset = isFemaleTheme ? 'assets/welcome-girl.svg' : 'assets/welcome-boy.svg';
     final bannerStart = isFemaleTheme ? const Color(0xFFD66CB0) : const Color(0xFF6658D3);
     final bannerEnd = isFemaleTheme ? const Color(0xFFE78AC8) : const Color(0xFF8A7BE8);
     final topBg = isFemaleTheme ? const Color(0xFFFFECF8) : const Color(0xFFEAF7FF);
@@ -662,7 +663,7 @@ class ProgressDashboard extends StatelessWidget {
                   height: 86,
                   decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
                   padding: const EdgeInsets.all(4),
-                  child: SvgPicture.asset('assets/welcome-bear.svg'),
+                  child: SvgPicture.asset(avatarAsset),
                 ),
               ],
             ),

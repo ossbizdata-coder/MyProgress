@@ -54,7 +54,8 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   assets:
-    - assets/welcome-bear.svg
+    - assets/welcome-girl.svg
+    - assets/welcome-boy.svg
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
