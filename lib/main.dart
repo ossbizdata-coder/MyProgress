@@ -8,6 +8,47 @@ void main() => runApp(const MyProgressApp());
 
 typedef SubjectVisual = (String, Color, Color);
 
+const Map<String, double> _gradeScale = {
+  'A+': 98,
+  'A': 92,
+  'A-': 86,
+  'B+': 80,
+  'B': 74,
+  'B-': 68,
+  'C+': 62,
+  'C': 56,
+  'C-': 50,
+  'D+': 45,
+  'D': 40,
+  'D-': 35,
+  'E': 30,
+  'S': 52,
+};
+
+Map<String, dynamic>? parseScoreInput(String input) {
+  final cleaned = input.trim().toUpperCase().replaceAll(' ', '');
+  if (cleaned.isEmpty) return null;
+
+  final numeric = double.tryParse(cleaned);
+  if (numeric != null && numeric >= 0 && numeric <= 100) {
+    return {'mark': numeric, 'grade': null};
+  }
+
+  final mapped = _gradeScale[cleaned];
+  if (mapped != null) {
+    return {'mark': mapped, 'grade': cleaned};
+  }
+
+  return null;
+}
+
+String formatScore(Map<String, dynamic> result) {
+  final grade = result['grade']?.toString().trim() ?? '';
+  if (grade.isNotEmpty) return grade;
+  final mark = ((result['mark'] as num?) ?? 0).toDouble();
+  return '${mark.toStringAsFixed(mark % 1 == 0 ? 0 : 1)}%';
+}
+
 SubjectVisual _baseSubjectStyle(String subject) {
   final name = subject.toLowerCase();
   if (name.contains('math')) return ('🔢', const Color(0xFF6658D3), const Color(0xFFF1EEFF));
@@ -22,7 +63,7 @@ SubjectVisual _baseSubjectStyle(String subject) {
     return ('💻', const Color(0xFF0097A7), const Color(0xFFE5F9FC));
   }
   if (name.contains('english')) return ('🔤', const Color(0xFF7E57C2), const Color(0xFFF0EAFE));
-  if (name.contains('sinhala')) return ('📝', const Color(0xFF00897B), const Color(0xFFE6F7F4));
+  if (name.contains('sinhala')) return ('📝', const Color(0xFF5E35B1), const Color(0xFFEEE8FF));
   if (name.contains('tamil')) return ('📖', const Color(0xFF6D4C41), const Color(0xFFF3ECE9));
   if (name.contains('history')) return ('🏛️', const Color(0xFF8D6E63), const Color(0xFFF6EFEA));
   if (name.contains('geo')) return ('🌍', const Color(0xFF2E7D32), const Color(0xFFEAF7EC));
@@ -64,29 +105,29 @@ Map<String, SubjectVisual> buildSubjectVisuals(Iterable<String> subjects) {
     ('🎹', const Color(0xFF1E88E5), const Color(0xFFE8F3FF)),
   ];
 
-  String keyOf(SubjectVisual style) => '${style.$1}|${style.$2.value}|${style.$3.value}';
+  int primaryColorKey(SubjectVisual style) => style.$2.toARGB32();
 
   final result = <String, SubjectVisual>{};
-  final used = <String>{};
+  final usedPrimaryColors = <int>{};
   final orderedSubjects = subjects.toSet().toList()
     ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
 
   for (final subject in orderedSubjects) {
     final preferred = _baseSubjectStyle(subject);
-    final preferredKey = keyOf(preferred);
-    if (!used.contains(preferredKey)) {
+    final preferredKey = primaryColorKey(preferred);
+    if (!usedPrimaryColors.contains(preferredKey)) {
       result[subject] = preferred;
-      used.add(preferredKey);
+      usedPrimaryColors.add(preferredKey);
       continue;
     }
 
     final seed = subject.toLowerCase().runes.fold<int>(0, (sum, rune) => sum + rune);
     for (var offset = 0; offset < pool.length; offset++) {
       final candidate = pool[(seed + offset) % pool.length];
-      final candidateKey = keyOf(candidate);
-      if (!used.contains(candidateKey)) {
+      final candidateKey = primaryColorKey(candidate);
+      if (!usedPrimaryColors.contains(candidateKey)) {
         result[subject] = candidate;
-        used.add(candidateKey);
+        usedPrimaryColors.add(candidateKey);
         break;
       }
     }
@@ -231,6 +272,10 @@ class _MyProgressHomeState extends State<MyProgressHome> {
         exam['term'] ??= 'Term 1';
         exam['max'] ??= 100;
         exam['title'] ??= exam['subject'] ?? 'Result';
+        final parsedMark = double.tryParse(exam['mark'].toString());
+        exam['mark'] = parsedMark ?? 0;
+        final grade = exam['grade']?.toString().trim() ?? '';
+        exam['grade'] = grade.toUpperCase();
         return exam;
       }).toList();
       for (final definition in _examDefinitions) {
@@ -608,17 +653,20 @@ class _MyProgressHomeState extends State<MyProgressHome> {
               ),
               TextField(
                 controller: markController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Marks obtained (out of 100)'),
+                textCapitalization: TextCapitalization.characters,
+                decoration: const InputDecoration(
+                  labelText: 'Marks or grade',
+                  hintText: '0-100 or A+, A, B+, B, B-, C',
+                ),
               ),
             ])),
             actions: [
               TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
               FilledButton(onPressed: () {
-                final mark = double.tryParse(markController.text.trim());
-                if (mark == null || mark < 0 || mark > 100) {
+                final score = parseScoreInput(markController.text);
+                if (score == null) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Enter marks between 0 and 100')),
+                    const SnackBar(content: Text('Enter 0-100 or a grade like A+, A, B+, B, B-, C')),
                   );
                   return;
                 }
@@ -629,7 +677,8 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                   'year': year,
                   'term': term,
                   'title': subject,
-                  'mark': mark,
+                  'mark': score['mark'],
+                  'grade': score['grade'],
                   'max': 100,
                 });
               }, child: const Text('Save result')),
@@ -658,7 +707,10 @@ class _MyProgressHomeState extends State<MyProgressHome> {
     String year = result['year'].toString();
     String term = result['term'].toString();
     String subject = result['subject'].toString();
-    final markController = TextEditingController(text: result['mark'].toString());
+    final existingGrade = result['grade']?.toString().trim() ?? '';
+    final markController = TextEditingController(
+      text: existingGrade.isNotEmpty ? existingGrade : result['mark'].toString(),
+    );
 
     final edited = await showDialog<Map<String, dynamic>>(
       context: context,
@@ -698,8 +750,11 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                 ),
                 TextField(
                   controller: markController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Marks obtained (out of 100)'),
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: const InputDecoration(
+                    labelText: 'Marks or grade',
+                    hintText: '0-100 or A+, A, B+, B, B-, C',
+                  ),
                 ),
               ],
             ),
@@ -708,10 +763,10 @@ class _MyProgressHomeState extends State<MyProgressHome> {
             TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
             FilledButton(
               onPressed: () {
-                final mark = double.tryParse(markController.text.trim());
-                if (mark == null || mark < 0 || mark > 100) {
+                final score = parseScoreInput(markController.text);
+                if (score == null) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Enter marks between 0 and 100')),
+                    const SnackBar(content: Text('Enter 0-100 or a grade like A+, A, B+, B, B-, C')),
                   );
                   return;
                 }
@@ -721,7 +776,8 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                   'year': year,
                   'term': term,
                   'title': subject,
-                  'mark': mark,
+                  'mark': score['mark'],
+                  'grade': score['grade'],
                   'max': 100,
                 });
               },
@@ -1087,7 +1143,7 @@ class SubjectsPage extends StatelessWidget {
                                   children: [
                                     Text('${result['year']} • ${result['term']}', style: const TextStyle(fontSize: 12, color: Color(0xFF77758A))),
                                     const Spacer(),
-                                    Text('${markValue.toStringAsFixed(markValue % 1 == 0 ? 0 : 1)}%', style: TextStyle(fontWeight: FontWeight.w900, color: style.$2)),
+                                    Text(formatScore(result), style: TextStyle(fontWeight: FontWeight.w900, color: style.$2)),
                                     IconButton(
                                       icon: const Icon(Icons.edit_rounded, size: 20),
                                       tooltip: 'Edit result',
@@ -1144,7 +1200,7 @@ class ExamsPage extends StatelessWidget {
           title: Text(exam['subject'].toString()),
           subtitle: Text('${exam['subject']} • ${exam['year']} • ${exam['term']}'),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text('${exam['mark']}%', style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text(formatScore(exam), style: const TextStyle(fontWeight: FontWeight.bold)),
             IconButton(icon: const Icon(Icons.edit_rounded), tooltip: 'Edit marks', onPressed: () => onEdit(exam)),
             IconButton(icon: const Icon(Icons.delete_outline), tooltip: 'Delete marks', onPressed: () => onDelete(exam)),
           ]),
