@@ -10,6 +10,28 @@ if [[ "${1:-}" == "--push-only" ]]; then
   shift
 fi
 COMMIT_MSG="${1:-Auto-deploy: MyProgress update $(date +'%Y-%m-%d %H:%M:%S')}"
+PLAY_TRACK="${PLAY_TRACK:-Internal testing}"
+
+print_play_upload_steps() {
+  local bundle_path="$1"
+  cat <<EOF
+
+Google Play upload steps:
+1. Open Play Console > Test and release > ${PLAY_TRACK}
+2. Create new release
+3. Upload this file:
+   ${bundle_path}
+4. Add release notes and save
+5. Review release and start rollout
+
+If Play blocks rollout, complete required sections first:
+- App content
+- Data safety
+- Privacy policy URL
+- Store listing (icon, screenshots, descriptions)
+- Target audience and content rating
+EOF
+}
 
 for cmd in git java flutter; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "Missing required command: $cmd"; exit 1; }
@@ -52,5 +74,6 @@ git push -u origin "$BRANCH"
 
 if [[ "$PUSH_ONLY" == false ]]; then
   echo "Release App Bundle: $SCRIPT_DIR/build/app/outputs/bundle/release/app-release.aab"
+  print_play_upload_steps "$SCRIPT_DIR/build/app/outputs/bundle/release/app-release.aab"
 fi
 echo "Pushed branch: $BRANCH"
