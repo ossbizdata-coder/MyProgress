@@ -572,7 +572,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
               )
             : _selectedTab == 1
                 ? SubjectsPage(subjects: _subjects, exams: _exams, onDelete: _deleteSubject)
-                : ExamsPage(exams: _filteredExams, onDelete: _deleteExam),
+                : ExamsPage(exams: _exams, onDelete: _deleteExam),
       ),
     );
   }
@@ -752,37 +752,6 @@ class ProgressDashboard extends StatelessWidget {
             );
           }),
           ],
-          if (exams.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Card(
-            elevation: 0,
-            color: Colors.white,
-            shape: RoundedRectangleBorder(side: const BorderSide(color: Color(0xFFE9E5F8)), borderRadius: BorderRadius.circular(24)),
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Row(children: [
-                  Text('🎉', style: TextStyle(fontSize: 24)),
-                  SizedBox(width: 8),
-                  Text('Latest Saved Results', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 19, color: Color(0xFF252438))),
-                ]),
-                const SizedBox(height: 12),
-                for (final exam in exams.take(5))
-                    Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(color: const Color(0xFFF8F7FC), borderRadius: BorderRadius.circular(16)),
-                      child: Row(children: [
-                        const Text('✨', style: TextStyle(fontSize: 20)),
-                        const SizedBox(width: 8),
-                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(exam['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w800)), Text(exam['subject'].toString(), style: const TextStyle(fontSize: 12, color: Color(0xFF77758A)))])),
-                        Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFE4F7E8), borderRadius: BorderRadius.circular(12)), child: Text('${exam['mark']}/${exam['max']}', style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF328B45)))),
-                      ]),
-                    ),
-              ]),
-            ),
-          ),
-          ],
         ],
       ),
     );
@@ -821,21 +790,44 @@ class SubjectsPage extends StatelessWidget {
             for (var index = 0; index < subjects.length; index++)
               Builder(builder: (context) {
                 final subject = subjects[index];
-                final count = exams.where((exam) => exam['subject'] == subject).length;
+                final subjectResults = exams.where((exam) => exam['subject'] == subject).toList();
+                final count = subjectResults.length;
                 final style = subjectStyle(subject);
                 return Container(
                   margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
                   decoration: BoxDecoration(color: style.$3, borderRadius: BorderRadius.circular(22), border: Border.all(color: style.$2.withValues(alpha: 0.18), width: 2)),
-                  child: Row(children: [
-                    Container(width: 58, height: 58, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: Center(child: Text(style.$1, style: const TextStyle(fontSize: 30)))),
-                    const SizedBox(width: 12),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(subject, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: style.$2)),
-                      Text('$count result${count == 1 ? '' : 's'}', style: const TextStyle(fontSize: 12, color: Color(0xFF77758A), fontWeight: FontWeight.w600)),
-                    ])),
-                    IconButton(icon: const Icon(Icons.delete_outline_rounded), tooltip: 'Delete subject', onPressed: () => onDelete(subject)),
-                  ]),
+                  child: ExpansionTile(
+                    tilePadding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                    collapsedShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                    leading: Container(width: 58, height: 58, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: Center(child: Text(style.$1, style: const TextStyle(fontSize: 30)))),
+                    title: Text(subject, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: style.$2)),
+                    subtitle: Text('$count result${count == 1 ? '' : 's'}', style: const TextStyle(fontSize: 12, color: Color(0xFF77758A), fontWeight: FontWeight.w600)),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(icon: const Icon(Icons.delete_outline_rounded), tooltip: 'Delete subject', onPressed: () => onDelete(subject)),
+                        const Icon(Icons.expand_more_rounded),
+                      ],
+                    ),
+                    children: [
+                      if (subjectResults.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text('No results yet', style: TextStyle(color: Color(0xFF77758A))),
+                          ),
+                        )
+                      else
+                        ...subjectResults.map((result) => ListTile(
+                              contentPadding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+                              leading: const Text('📝', style: TextStyle(fontSize: 18)),
+                              title: Text('${result['mark']}%', style: TextStyle(fontWeight: FontWeight.w900, color: style.$2)),
+                              subtitle: Text('${result['year']} • ${result['term']}'),
+                            )),
+                    ],
+                  ),
                 );
               }),
         ],
