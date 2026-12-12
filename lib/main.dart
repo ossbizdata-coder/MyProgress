@@ -1,8 +1,12 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:cross_file/cross_file.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:share_plus/share_plus.dart';
 
 void main() => runApp(const MyProgressApp());
 
@@ -636,6 +640,30 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                     );
                   }).toList(),
                 ),
+                const SizedBox(height: 16),
+                const Divider(height: 1),
+                const SizedBox(height: 12),
+                const Text('Data backup', style: TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _exportAppData,
+                        icon: const Icon(Icons.upload_file_rounded),
+                        label: const Text('Export'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _importAppData,
+                        icon: const Icon(Icons.download_rounded),
+                        label: const Text('Import'),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -676,6 +704,157 @@ class _MyProgressHomeState extends State<MyProgressHome> {
       _studentTheme = theme;
     });
     widget.onProfileChanged(name, gender, theme);
+  }
+
+  List<Map<String, dynamic>> _mapListFromBackup(dynamic value) {
+    if (value is! List) return [];
+    final list = <Map<String, dynamic>>[];
+    for (final item in value) {
+      if (item is Map) list.add(Map<String, dynamic>.from(item));
+    }
+    return list;
+  }
+
+  Future<void> _exportAppData() async {
+    final payload = <String, dynamic>{
+      'version': 1,
+      'exported_at': DateTime.now().toIso8601String(),
+      'student_name': _studentName,
+      'student_gender': normalizeGender(_studentGender),
+      'student_theme': normalizeThemeForGender(normalizeGender(_studentGender), _studentTheme),
+      'subjects': _subjects,
+      'exams': _exams,
+      'exam_definitions': _examDefinitions,
+    };
+
+    final jsonText = const JsonEncoder.withIndent('  ').convert(payload);
+    final bytes = Uint8List.fromList(utf8.encode(jsonText));
+    final timestamp = DateTime.now().toIso8601String().replaceAll(':', '-');
+    final fileName = 'myprogress-backup-$timestamp.json';
+
+    final result = await SharePlus.instance.share(ShareParams(
+      text: 'MyProgress backup file',
+      files: [XFile.fromData(bytes, mimeType: 'application/json', name: fileName)],
+    ));
+
+    if (!mounted) return;
+    if (result.status == ShareResultStatus.success) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Backup file exported')));
+    }
+  }
+
+  Future<void> _importAppData() async {
+    final picked = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['json'],
+      withData: true,
+    );
+    if (picked == null || picked.files.isEmpty) return;
+
+    final bytes = picked.files.single.bytes;
+    if (bytes == null || bytes.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not read the selected file')));
+      }
+      return;
+    }
+
+    final decodedText = utf8.decode(bytes, allowMalformed: true);
+    dynamic parsed;
+    try {
+      parsed = jsonDecode(decodedText);
+    } on FormatException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Invalid JSON backup file')));
+      }
+      return;
+    }
+    if (parsed is! Map<String, dynamic>) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Invalid backup format')));
+      }
+      return;
+    }
+
+    final importedName = (parsed['student_name'] ?? '').toString().trim();
+    final rawGender = (parsed['student_gender'] ?? '').toString().toLowerCase();
+    final importedGender = (rawGender == 'female' || rawGender == 'male')
+        ? rawGender
+        : normalizeGender(_studentGender);
+    final importedTheme = normalizeThemeForGender(importedGender, (parsed['student_theme'] ?? '').toString());
+    final importedSubjects = (parsed['subjects'] is List)
+        ? (parsed['subjects'] as List)
+            .map((item) => item.toString().trim())
+            .where((item) => item.isNotEmpty)
+            .toSet()
+            .toList()
+        : <String>[];
+    final importedExams = _mapListFromBackup(parsed['exams']).map((exam) {
+      final item = Map<String, dynamic>.from(exam);
+      item['id'] = item['id']?.toString().isNotEmpty == true
+          ? item['id'].toString()
+          : DateTime.now().microsecondsSinceEpoch.toString();
+      item['subject'] = item['subject']?.toString().trim().isNotEmpty == true
+          ? item['subject'].toString().trim()
+          : 'Subject';
+      item['year'] = (item['year'] ?? _currentYear).toString().split('/').first;
+      item['term'] = (item['term'] ?? 'Term 1').toString();
+      item['max'] = 100;
+      item['title'] = (item['title'] ?? item['subject']).toString();
+      item['mark'] = double.tryParse(item['mark'].toString()) ?? 0;
+      item['grade'] = item['grade']?.toString().trim().toUpperCase() ?? '';
+      return item;
+    }).toList();
+    final importedDefinitions = _mapListFromBackup(parsed['exam_definitions']).map((definition) {
+      final item = Map<String, dynamic>.from(definition);
+      item['id'] = item['id']?.toString().isNotEmpty == true
+          ? item['id'].toString()
+          : DateTime.now().microsecondsSinceEpoch.toString();
+      item['subject'] = item['subject']?.toString().trim().isNotEmpty == true
+          ? item['subject'].toString().trim()
+          : 'Subject';
+      item['year'] = (item['year'] ?? _currentYear).toString().split('/').first;
+      item['term'] = (item['term'] ?? 'Term 1').toString();
+      item['title'] = (item['title'] ?? item['subject']).toString();
+      return item;
+    }).toList();
+
+    final preferences = await SharedPreferences.getInstance();
+    final finalName = importedName.isNotEmpty ? importedName : _studentName;
+    final finalGender = importedGender;
+    final finalTheme = importedTheme.isNotEmpty ? importedTheme : defaultThemeForGender(finalGender);
+
+    await preferences.setString('student_name', finalName);
+    await preferences.setString('student_gender', finalGender);
+    await preferences.setString('student_theme', finalTheme);
+    await preferences.setStringList('subjects', importedSubjects);
+    await preferences.setStringList('exams', importedExams.map((exam) => jsonEncode(exam)).toList());
+    await preferences.setStringList(
+      'exam_definitions',
+      importedDefinitions.map((definition) => jsonEncode(definition)).toList(),
+    );
+
+    if (!mounted) return;
+    setState(() {
+      _studentName = finalName;
+      _studentGender = finalGender;
+      _studentTheme = finalTheme;
+      _subjects = importedSubjects;
+      _exams = importedExams;
+      _examDefinitions = importedDefinitions;
+      if (_exams.isNotEmpty) {
+        _selectedYear = _exams.first['year'].toString();
+        _selectedTerm = _exams.first['term'].toString();
+      } else if (_examDefinitions.isNotEmpty) {
+        _selectedYear = _examDefinitions.first['year'].toString();
+        _selectedTerm = _examDefinitions.first['term'].toString();
+      } else {
+        _selectedYear = _currentYear;
+        _selectedTerm = 'Term 1';
+      }
+    });
+    widget.onProfileChanged(finalName, finalGender, finalTheme);
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Backup imported successfully')));
   }
 
   String get _currentYear => DateTime.now().year.toString();
