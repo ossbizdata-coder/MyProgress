@@ -8,6 +8,146 @@ void main() => runApp(const MyProgressApp());
 
 typedef SubjectVisual = (String, Color, Color);
 
+class AppThemePalette {
+  final Color seedColor;
+  final Color scaffoldBackground;
+  final Color cardShadow;
+  final Color navIndicator;
+  final Color navSelectedText;
+  final Color dashboardBannerStart;
+  final Color dashboardBannerEnd;
+  final Color dashboardTopBackground;
+  final Color dashboardBottomBackground;
+
+  const AppThemePalette({
+    required this.seedColor,
+    required this.scaffoldBackground,
+    required this.cardShadow,
+    required this.navIndicator,
+    required this.navSelectedText,
+    required this.dashboardBannerStart,
+    required this.dashboardBannerEnd,
+    required this.dashboardTopBackground,
+    required this.dashboardBottomBackground,
+  });
+}
+
+String normalizeGender(String value) => value.toLowerCase() == 'female' ? 'female' : 'male';
+
+List<String> themeOptionsForGender(String gender) {
+  return normalizeGender(gender) == 'female'
+      ? const ['pink', 'purple', 'lightGreen']
+      : const ['blue', 'brown', 'black'];
+}
+
+String defaultThemeForGender(String gender) => themeOptionsForGender(gender).first;
+
+String normalizeThemeForGender(String gender, String theme) {
+  final options = themeOptionsForGender(gender);
+  return options.contains(theme) ? theme : options.first;
+}
+
+String themeLabel(String theme) {
+  switch (theme) {
+    case 'lightGreen':
+      return 'Light Green';
+    case 'pink':
+      return 'Pink';
+    case 'purple':
+      return 'Purple';
+    case 'blue':
+      return 'Blue';
+    case 'brown':
+      return 'Brown';
+    case 'black':
+      return 'Black';
+    default:
+      return theme;
+  }
+}
+
+AppThemePalette paletteForProfile(String gender, String theme) {
+  final normalizedGender = normalizeGender(gender);
+  final normalizedTheme = normalizeThemeForGender(normalizedGender, theme);
+
+  if (normalizedGender == 'female' && normalizedTheme == 'purple') {
+    return const AppThemePalette(
+      seedColor: Color(0xFF7E57C2),
+      scaffoldBackground: Color(0xFFF6F1FF),
+      cardShadow: Color(0x227E57C2),
+      navIndicator: Color(0xFFE7DCFF),
+      navSelectedText: Color(0xFF5E35B1),
+      dashboardBannerStart: Color(0xFF7E57C2),
+      dashboardBannerEnd: Color(0xFF9575CD),
+      dashboardTopBackground: Color(0xFFF1EAFF),
+      dashboardBottomBackground: Color(0xFFF9F5FF),
+    );
+  }
+  if (normalizedGender == 'female' && normalizedTheme == 'lightGreen') {
+    return const AppThemePalette(
+      seedColor: Color(0xFF66BB6A),
+      scaffoldBackground: Color(0xFFF2FBF2),
+      cardShadow: Color(0x2266BB6A),
+      navIndicator: Color(0xFFD8F3DA),
+      navSelectedText: Color(0xFF2E7D32),
+      dashboardBannerStart: Color(0xFF66BB6A),
+      dashboardBannerEnd: Color(0xFF81C784),
+      dashboardTopBackground: Color(0xFFEAF9EA),
+      dashboardBottomBackground: Color(0xFFF4FFF4),
+    );
+  }
+  if (normalizedGender == 'female' && normalizedTheme == 'pink') {
+    return const AppThemePalette(
+      seedColor: Color(0xFFD66CB0),
+      scaffoldBackground: Color(0xFFFFF2FA),
+      cardShadow: Color(0x22D66CB0),
+      navIndicator: Color(0xFFFFD7EC),
+      navSelectedText: Color(0xFFB0468F),
+      dashboardBannerStart: Color(0xFFD66CB0),
+      dashboardBannerEnd: Color(0xFFE78AC8),
+      dashboardTopBackground: Color(0xFFFFECF8),
+      dashboardBottomBackground: Color(0xFFFFF3FA),
+    );
+  }
+  if (normalizedTheme == 'brown') {
+    return const AppThemePalette(
+      seedColor: Color(0xFF8D6E63),
+      scaffoldBackground: Color(0xFFFFF8F2),
+      cardShadow: Color(0x228D6E63),
+      navIndicator: Color(0xFFF1E2D6),
+      navSelectedText: Color(0xFF5D4037),
+      dashboardBannerStart: Color(0xFF8D6E63),
+      dashboardBannerEnd: Color(0xFFA1887F),
+      dashboardTopBackground: Color(0xFFF8EFE7),
+      dashboardBottomBackground: Color(0xFFFFF7EE),
+    );
+  }
+  if (normalizedTheme == 'black') {
+    return const AppThemePalette(
+      seedColor: Color(0xFF424242),
+      scaffoldBackground: Color(0xFFF6F6F6),
+      cardShadow: Color(0x22424242),
+      navIndicator: Color(0xFFE2E2E2),
+      navSelectedText: Color(0xFF1E1E1E),
+      dashboardBannerStart: Color(0xFF424242),
+      dashboardBannerEnd: Color(0xFF616161),
+      dashboardTopBackground: Color(0xFFEDEDED),
+      dashboardBottomBackground: Color(0xFFF7F7F7),
+    );
+  }
+  return const AppThemePalette(
+    seedColor: Color(0xFF4F86F7),
+    scaffoldBackground: Color(0xFFF2F7FF),
+    cardShadow: Color(0x224F86F7),
+    navIndicator: Color(0xFFDDEBFF),
+    navSelectedText: Color(0xFF2C5BBE),
+    dashboardBannerStart: Color(0xFF4F86F7),
+    dashboardBannerEnd: Color(0xFF78A5FF),
+    dashboardTopBackground: Color(0xFFEAF4FF),
+    dashboardBottomBackground: Color(0xFFF4FAFF),
+  );
+}
+
 const Map<String, double> _gradeScale = {
   'A+': 98,
   'A': 92,
@@ -168,6 +308,7 @@ class MyProgressApp extends StatefulWidget {
 class _MyProgressAppState extends State<MyProgressApp> {
   String _studentName = '';
   String _studentGender = '';
+  String _studentTheme = '';
 
   @override
   void initState() {
@@ -181,47 +322,51 @@ class _MyProgressAppState extends State<MyProgressApp> {
     setState(() {
       _studentName = preferences.getString('student_name') ?? '';
       _studentGender = preferences.getString('student_gender') ?? '';
+      _studentTheme = preferences.getString('student_theme') ?? '';
     });
   }
 
-  void _handleProfileChanged(String name, String gender) {
+  void _handleProfileChanged(String name, String gender, String theme) {
     if (!mounted) return;
     setState(() {
       _studentName = name;
       _studentGender = gender;
+      _studentTheme = theme;
     });
   }
 
-  bool get _isFemaleTheme => _studentGender.toLowerCase() == 'female';
-
   @override
   Widget build(BuildContext context) {
+    final normalizedGender = normalizeGender(_studentGender);
+    final normalizedTheme = normalizeThemeForGender(normalizedGender, _studentTheme);
+    final palette = paletteForProfile(normalizedGender, normalizedTheme);
+
     return MaterialApp(
       title: 'MyProgress',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: _isFemaleTheme ? const Color(0xFFD66CB0) : const Color(0xFF6658D3),
+          seedColor: palette.seedColor,
         ),
-        scaffoldBackgroundColor: _isFemaleTheme ? const Color(0xFFFFF2FA) : const Color(0xFFFFFBF2),
+        scaffoldBackgroundColor: palette.scaffoldBackground,
         cardTheme: CardThemeData(
           color: Colors.white,
           elevation: 2,
-          shadowColor: _isFemaleTheme ? const Color(0x22D66CB0) : const Color(0x226658D3),
+          shadowColor: palette.cardShadow,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         ),
         textTheme: ThemeData.light().textTheme.apply(fontFamily: 'sans-serif'),
         navigationBarTheme: NavigationBarThemeData(
           height: 78,
           backgroundColor: Colors.white,
-          indicatorColor: _isFemaleTheme ? const Color(0xFFFFD7EC) : const Color(0xFFFFE0A3),
+          indicatorColor: palette.navIndicator,
           labelTextStyle: WidgetStateProperty.resolveWith((states) {
             return TextStyle(
               fontSize: 13,
               fontWeight: states.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w600,
               color: states.contains(WidgetState.selected)
-                  ? (_isFemaleTheme ? const Color(0xFFB0468F) : const Color(0xFF5B43C8))
+                  ? palette.navSelectedText
                   : const Color(0xFF77758A),
             );
           }),
@@ -230,6 +375,7 @@ class _MyProgressAppState extends State<MyProgressApp> {
       home: MyProgressHome(
         initialStudentName: _studentName,
         initialStudentGender: _studentGender,
+        initialStudentTheme: _studentTheme,
         onProfileChanged: _handleProfileChanged,
       ),
     );
@@ -239,12 +385,14 @@ class _MyProgressAppState extends State<MyProgressApp> {
 class MyProgressHome extends StatefulWidget {
   final String initialStudentName;
   final String initialStudentGender;
-  final void Function(String name, String gender) onProfileChanged;
+  final String initialStudentTheme;
+  final void Function(String name, String gender, String theme) onProfileChanged;
 
   const MyProgressHome({
     super.key,
     required this.initialStudentName,
     required this.initialStudentGender,
+    required this.initialStudentTheme,
     required this.onProfileChanged,
   });
 
@@ -256,6 +404,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
   int _selectedTab = 0;
   String _studentName = '';
   String _studentGender = '';
+  String _studentTheme = '';
   List<String> _subjects = [];
   List<Map<String, dynamic>> _examDefinitions = [];
   List<Map<String, dynamic>> _exams = [];
@@ -269,6 +418,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
     super.initState();
     _studentName = widget.initialStudentName;
     _studentGender = widget.initialStudentGender;
+    _studentTheme = widget.initialStudentTheme;
     _loadData();
   }
 
@@ -279,6 +429,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
     setState(() {
       _studentName = preferences.getString('student_name') ?? _studentName;
       _studentGender = preferences.getString('student_gender') ?? _studentGender;
+      _studentTheme = preferences.getString('student_theme') ?? _studentTheme;
       _subjects = preferences.getStringList('subjects') ?? [];
       _examDefinitions = definitionJson.map((item) => jsonDecode(item) as Map<String, dynamic>).toList();
       _exams = examJson.map((item) {
@@ -329,6 +480,14 @@ class _MyProgressHomeState extends State<MyProgressHome> {
   Future<void> _ensureStudentProfile() async {
     if (_studentName.trim().isNotEmpty &&
         (_studentGender == 'male' || _studentGender == 'female')) {
+      if (_studentTheme.isEmpty) {
+        final theme = defaultThemeForGender(_studentGender);
+        final preferences = await SharedPreferences.getInstance();
+        await preferences.setString('student_theme', theme);
+        if (!mounted) return;
+        setState(() => _studentTheme = theme);
+        widget.onProfileChanged(_studentName, _studentGender, theme);
+      }
       return;
     }
 
@@ -396,15 +555,127 @@ class _MyProgressHomeState extends State<MyProgressHome> {
     if (profile == null) return;
     final preferences = await SharedPreferences.getInstance();
     final name = profile['name']!;
-    final gender = profile['gender']!;
+    final gender = normalizeGender(profile['gender']!);
+    final theme = defaultThemeForGender(gender);
     await preferences.setString('student_name', name);
     await preferences.setString('student_gender', gender);
+    await preferences.setString('student_theme', theme);
     if (!mounted) return;
     setState(() {
       _studentName = name;
       _studentGender = gender;
+      _studentTheme = theme;
     });
-    widget.onProfileChanged(name, gender);
+    widget.onProfileChanged(name, gender, theme);
+  }
+
+  Future<void> _openSettings() async {
+    final controller = TextEditingController(text: _studentName);
+    var selectedGender = normalizeGender(_studentGender);
+    var selectedTheme = normalizeThemeForGender(selectedGender, _studentTheme);
+
+    final updated = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Settings'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: controller,
+                  autofocus: true,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(labelText: 'Name'),
+                ),
+                const SizedBox(height: 14),
+                const Text('I am a', style: TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ChoiceChip(
+                        label: const Text('Girl 🌸'),
+                        selected: selectedGender == 'female',
+                        onSelected: (_) {
+                          setDialogState(() {
+                            selectedGender = 'female';
+                            selectedTheme = normalizeThemeForGender(selectedGender, selectedTheme);
+                          });
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: ChoiceChip(
+                        label: const Text('Boy 🚀'),
+                        selected: selectedGender == 'male',
+                        onSelected: (_) {
+                          setDialogState(() {
+                            selectedGender = 'male';
+                            selectedTheme = normalizeThemeForGender(selectedGender, selectedTheme);
+                          });
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                const Text('Theme', style: TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: themeOptionsForGender(selectedGender).map((theme) {
+                    return ChoiceChip(
+                      label: Text(themeLabel(theme)),
+                      selected: selectedTheme == theme,
+                      onSelected: (_) => setDialogState(() => selectedTheme = theme),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () {
+                final name = controller.text.trim();
+                if (name.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter your name')));
+                  return;
+                }
+                Navigator.pop(context, {
+                  'name': name,
+                  'gender': selectedGender,
+                  'theme': selectedTheme,
+                });
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (updated == null) return;
+    final preferences = await SharedPreferences.getInstance();
+    final name = updated['name']!.trim();
+    final gender = normalizeGender(updated['gender']!);
+    final theme = normalizeThemeForGender(gender, updated['theme'] ?? '');
+    await preferences.setString('student_name', name);
+    await preferences.setString('student_gender', gender);
+    await preferences.setString('student_theme', theme);
+    if (!mounted) return;
+    setState(() {
+      _studentName = name;
+      _studentGender = gender;
+      _studentTheme = theme;
+    });
+    widget.onProfileChanged(name, gender, theme);
   }
 
   String get _currentYear => DateTime.now().year.toString();
@@ -819,8 +1090,22 @@ class _MyProgressHomeState extends State<MyProgressHome> {
       ..._exams.map((exam) => exam['subject'].toString()),
     };
     final subjectVisuals = buildSubjectVisuals(subjectsForVisuals);
+    final themePalette = paletteForProfile(
+      normalizeGender(_studentGender),
+      normalizeThemeForGender(normalizeGender(_studentGender), _studentTheme),
+    );
 
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('MyProgress'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings_rounded),
+            tooltip: 'Settings',
+            onPressed: _openSettings,
+          ),
+        ],
+      ),
       floatingActionButton: _selectedTab == 1
           ? FloatingActionButton.extended(onPressed: _addSubject, heroTag: 'addSubject', icon: const Icon(Icons.add_rounded), label: const Text('Add subject'))
           : _selectedTab == 2
@@ -852,6 +1137,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                 }),
                 onTermChanged: (term) => setState(() => _selectedTerm = term),
                 subjectVisuals: subjectVisuals,
+                themePalette: themePalette,
               )
             : _selectedTab == 1
                 ? SubjectsPage(
@@ -879,6 +1165,7 @@ class ProgressDashboard extends StatelessWidget {
   final ValueChanged<String> onYearChanged;
   final ValueChanged<String> onTermChanged;
   final Map<String, SubjectVisual> subjectVisuals;
+  final AppThemePalette themePalette;
 
   const ProgressDashboard({
     super.key,
@@ -892,16 +1179,13 @@ class ProgressDashboard extends StatelessWidget {
     required this.onYearChanged,
     required this.onTermChanged,
     required this.subjectVisuals,
+    required this.themePalette,
   });
 
   @override
   Widget build(BuildContext context) {
     final isFemaleTheme = studentGender.toLowerCase() == 'female';
     final avatarAsset = isFemaleTheme ? 'assets/welcome-girl.svg' : 'assets/welcome-boy.svg';
-    final bannerStart = isFemaleTheme ? const Color(0xFFD66CB0) : const Color(0xFF6658D3);
-    final bannerEnd = isFemaleTheme ? const Color(0xFFE78AC8) : const Color(0xFF8A7BE8);
-    final topBg = isFemaleTheme ? const Color(0xFFFFECF8) : const Color(0xFFEAF7FF);
-    final bottomBg = isFemaleTheme ? const Color(0xFFFFF3FA) : const Color(0xFFFFF4C7);
     final displayName = studentName.trim().isEmpty ? 'Superstar' : studentName.trim();
 
     return Container(
@@ -909,7 +1193,7 @@ class ProgressDashboard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [topBg, bottomBg],
+          colors: [themePalette.dashboardTopBackground, themePalette.dashboardBottomBackground],
         ),
       ),
       child: ListView(
@@ -918,11 +1202,11 @@ class ProgressDashboard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [bannerStart, bannerEnd]),
+              gradient: LinearGradient(colors: [themePalette.dashboardBannerStart, themePalette.dashboardBannerEnd]),
               borderRadius: BorderRadius.circular(28),
               boxShadow: [
                 BoxShadow(
-                  color: isFemaleTheme ? const Color(0x22D66CB0) : const Color(0x286658D3),
+                  color: themePalette.cardShadow,
                   blurRadius: 18,
                   offset: const Offset(0, 8),
                 ),
