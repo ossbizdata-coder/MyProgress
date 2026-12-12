@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() => runApp(const MyProgressApp());
@@ -17,6 +18,12 @@ class MyProgressApp extends StatelessWidget {
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6658D3)),
         scaffoldBackgroundColor: const Color(0xFFFFFBF2),
+        cardTheme: CardThemeData(
+          color: Colors.white,
+          elevation: 2,
+          shadowColor: const Color(0x226658D3),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        ),
         textTheme: ThemeData.light().textTheme.apply(fontFamily: 'sans-serif'),
         navigationBarTheme: NavigationBarThemeData(
           height: 78,
@@ -395,13 +402,16 @@ class _MyProgressHomeState extends State<MyProgressHome> {
   Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButton: _selectedTab == 1
-          ? FloatingActionButton.extended(onPressed: _addResult, heroTag: 'addResult', icon: const Icon(Icons.add_rounded), label: const Text('Add result'))
-          : null,
+          ? FloatingActionButton.extended(onPressed: _addSubject, heroTag: 'addSubject', icon: const Icon(Icons.add_rounded), label: const Text('Add subject'))
+          : _selectedTab == 2
+              ? FloatingActionButton.extended(onPressed: _addResult, heroTag: 'addResult', icon: const Icon(Icons.celebration_rounded), label: const Text('Add result'))
+              : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedTab,
         onDestinationSelected: (index) => setState(() => _selectedTab = index),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.rocket_launch_rounded), label: 'Home'),
+          NavigationDestination(icon: Icon(Icons.menu_book_rounded), label: 'Subjects'),
           NavigationDestination(icon: Icon(Icons.celebration_rounded), label: 'Results'),
         ],
       ),
@@ -420,8 +430,12 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                   if (availableTerms.isNotEmpty) _selectedTerm = availableTerms.first;
                 }),
                 onTermChanged: (term) => setState(() => _selectedTerm = term),
+                onAddSubject: _addSubject,
+                onAddResult: _addResult,
               )
-            : ExamsPage(definitions: _examDefinitions, exams: _filteredExams, onDelete: _deleteExam),
+            : _selectedTab == 1
+                ? SubjectsPage(subjects: _subjects, exams: _exams, onDelete: _deleteSubject)
+                : ExamsPage(definitions: _examDefinitions, exams: _filteredExams, onDelete: _deleteExam),
       ),
     );
   }
@@ -436,6 +450,8 @@ class ProgressDashboard extends StatelessWidget {
   final List<String> termOptions;
   final ValueChanged<String> onYearChanged;
   final ValueChanged<String> onTermChanged;
+  final VoidCallback onAddSubject;
+  final VoidCallback onAddResult;
 
   const ProgressDashboard({
     super.key,
@@ -447,6 +463,8 @@ class ProgressDashboard extends StatelessWidget {
     required this.termOptions,
     required this.onYearChanged,
     required this.onTermChanged,
+    required this.onAddSubject,
+    required this.onAddResult,
   });
 
   @override
@@ -460,7 +478,7 @@ class ProgressDashboard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFEAF7FF), Color(0xFFFFFBF2)],
+          colors: [Color(0xFFEAF7FF), Color(0xFFFFF4C7)],
         ),
       ),
       child: ListView(
@@ -483,10 +501,11 @@ class ProgressDashboard extends StatelessWidget {
                   ]),
                 ),
                 Container(
-                  width: 72,
-                  height: 72,
-                  decoration: const BoxDecoration(color: Color(0xFFFFD166), shape: BoxShape.circle),
-                  child: const Center(child: Text('🚀', style: TextStyle(fontSize: 38))),
+                  width: 86,
+                  height: 86,
+                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                  padding: const EdgeInsets.all(4),
+                  child: SvgPicture.asset('assets/welcome-bear.svg'),
                 ),
               ],
             ),
@@ -525,6 +544,12 @@ class ProgressDashboard extends StatelessWidget {
               )),
             ]),
           ),
+          const SizedBox(height: 16),
+          Row(children: [
+            Expanded(child: _QuickActionCard(emoji: '📚', title: 'Add Subject', color: const Color(0xFF6658D3), background: const Color(0xFFF1EEFF), onTap: onAddSubject)),
+            const SizedBox(width: 12),
+            Expanded(child: _QuickActionCard(emoji: '🏆', title: 'Add Result', color: const Color(0xFFFF8A65), background: const Color(0xFFFFF0EC), onTap: onAddResult)),
+          ]),
           const SizedBox(height: 16),
           SummaryCard(title: 'My Score', value: exams.isEmpty ? '—' : '${average.toStringAsFixed(0)}%', caption: exams.isEmpty ? 'No results for this selection' : 'Average across ${exams.length} result${exams.length == 1 ? '' : 's'}', emoji: '⭐', color: const Color(0xFFFF8A65), background: const Color(0xFFFFF0EC)),
           if (exams.isNotEmpty) ...[
@@ -636,6 +661,38 @@ class ProgressDashboard extends StatelessWidget {
   }
 }
 
+class _QuickActionCard extends StatelessWidget {
+  final String emoji;
+  final String title;
+  final Color color;
+  final Color background;
+  final VoidCallback onTap;
+
+  const _QuickActionCard({required this.emoji, required this.title, required this.color, required this.background, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: background,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: Container(
+          height: 112,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), border: Border.all(color: color.withValues(alpha: 0.18), width: 2)),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text(emoji, style: const TextStyle(fontSize: 34)),
+            const SizedBox(height: 7),
+            Text(title, textAlign: TextAlign.center, style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 14)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
 class SummaryCard extends StatelessWidget {
   final String title;
   final String value;
@@ -671,33 +728,68 @@ class SubjectsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (subjects.isEmpty) {
-      return const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.menu_book, size: 48, color: Color(0xFFFFB84D)),
-        SizedBox(height: 12),
-        Text('No subjects yet', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-        Text('Use the Subject button to add one.', style: TextStyle(color: Color(0xFF77758A))),
-      ]));
-    }
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 90),
-      itemCount: subjects.length,
-      itemBuilder: (context, index) {
-        final subject = subjects[index];
-        final count = exams.where((exam) => exam['subject'] == subject).length;
-        return Card(
-          child: ListTile(
-            leading: CircleAvatar(child: Text(subject.substring(0, 1).toUpperCase())),
-            title: Text(subject),
-            subtitle: Text('$count examination${count == 1 ? '' : 's'}'),
-            trailing: IconButton(
-              icon: const Icon(Icons.delete_outline),
-              tooltip: 'Delete subject',
-              onPressed: () => onDelete(subject),
-            ),
+    const colors = [
+      (Color(0xFF6658D3), Color(0xFFF1EEFF), '📚'),
+      (Color(0xFF26A69A), Color(0xFFE7F7F4), '🌈'),
+      (Color(0xFFFF8A65), Color(0xFFFFF0EC), '⭐'),
+      (Color(0xFF4F86F7), Color(0xFFEAF2FF), '🚀'),
+    ];
+
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFEAF7FF), Color(0xFFFFFBF2)]),
+      ),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 100),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFFFB84D), Color(0xFFFFCF70)]), borderRadius: BorderRadius.circular(26)),
+            child: const Row(children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('My Learning World', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF5C4A24))),
+                SizedBox(height: 5),
+                Text('Add all your favourite subjects!', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF80692F))),
+              ])),
+              Text('🌟', style: TextStyle(fontSize: 42)),
+            ]),
           ),
-        );
-      },
+          const SizedBox(height: 16),
+          if (subjects.isEmpty)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 44, horizontal: 18),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26), border: Border.all(color: const Color(0xFFE8E3F5))),
+              child: const Column(children: [
+                Text('📚', style: TextStyle(fontSize: 58)),
+                SizedBox(height: 12),
+                Text('No subjects yet', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
+                SizedBox(height: 6),
+                Text('Tap “Add subject” to begin!', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF77758A))),
+              ]),
+            )
+          else
+            for (var index = 0; index < subjects.length; index++)
+              Builder(builder: (context) {
+                final subject = subjects[index];
+                final count = exams.where((exam) => exam['subject'] == subject).length;
+                final style = colors[index % colors.length];
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                  decoration: BoxDecoration(color: style.$2, borderRadius: BorderRadius.circular(22), border: Border.all(color: style.$1.withValues(alpha: 0.18), width: 2)),
+                  child: Row(children: [
+                    Container(width: 58, height: 58, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: Center(child: Text(style.$3, style: const TextStyle(fontSize: 30)))),
+                    const SizedBox(width: 12),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(subject, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: style.$1)),
+                      Text('$count result${count == 1 ? '' : 's'}', style: const TextStyle(fontSize: 12, color: Color(0xFF77758A), fontWeight: FontWeight.w600)),
+                    ])),
+                    IconButton(icon: const Icon(Icons.delete_outline_rounded), tooltip: 'Delete subject', onPressed: () => onDelete(subject)),
+                  ]),
+                );
+              }),
+        ],
+      ),
     );
   }
 }
