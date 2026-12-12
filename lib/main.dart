@@ -6,6 +6,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() => runApp(const MyProgressApp());
 
+(String, Color, Color) subjectStyle(String subject) {
+  final name = subject.toLowerCase();
+  if (name.contains('math')) return ('🔢', const Color(0xFF6658D3), const Color(0xFFF1EEFF));
+  if (name.contains('science')) return ('🧪', const Color(0xFF26A69A), const Color(0xFFE7F7F4));
+  if (name.contains('buddh')) return ('🪷', const Color(0xFFB0468F), const Color(0xFFFFE6F4));
+  if (name.contains('art')) return ('🎨', const Color(0xFFFF8A65), const Color(0xFFFFF0EC));
+  if (name.contains('dance')) return ('💃', const Color(0xFFE35A8D), const Color(0xFFFFEDF5));
+  if (name.contains('music')) return ('🎵', const Color(0xFF4F86F7), const Color(0xFFEAF2FF));
+  if (name.contains('computer') || name.contains('ict') || name.contains('it')) {
+    return ('💻', const Color(0xFF0097A7), const Color(0xFFE5F9FC));
+  }
+  if (name.contains('english')) return ('🔤', const Color(0xFF7E57C2), const Color(0xFFF0EAFE));
+  if (name.contains('history')) return ('🏛️', const Color(0xFF8D6E63), const Color(0xFFF6EFEA));
+  if (name.contains('geo')) return ('🌍', const Color(0xFF2E7D32), const Color(0xFFEAF7EC));
+  if (name.contains('sport') || name.contains('pe')) return ('⚽', const Color(0xFFEF6C00), const Color(0xFFFFF1E2));
+  return ('📘', const Color(0xFF5B43C8), const Color(0xFFEDE9FF));
+}
+
 class MyProgressApp extends StatefulWidget {
   const MyProgressApp({super.key});
 
@@ -560,8 +578,6 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                   if (availableTerms.isNotEmpty) _selectedTerm = availableTerms.first;
                 }),
                 onTermChanged: (term) => setState(() => _selectedTerm = term),
-                onAddSubject: _addSubject,
-                onAddResult: _addResult,
               )
             : _selectedTab == 1
                 ? SubjectsPage(subjects: _subjects, exams: _exams, onDelete: _deleteSubject)
@@ -582,8 +598,6 @@ class ProgressDashboard extends StatelessWidget {
   final List<String> termOptions;
   final ValueChanged<String> onYearChanged;
   final ValueChanged<String> onTermChanged;
-  final VoidCallback onAddSubject;
-  final VoidCallback onAddResult;
 
   const ProgressDashboard({
     super.key,
@@ -597,8 +611,6 @@ class ProgressDashboard extends StatelessWidget {
     required this.termOptions,
     required this.onYearChanged,
     required this.onTermChanged,
-    required this.onAddSubject,
-    required this.onAddResult,
   });
 
   @override
@@ -610,9 +622,6 @@ class ProgressDashboard extends StatelessWidget {
     final topBg = isFemaleTheme ? const Color(0xFFFFECF8) : const Color(0xFFEAF7FF);
     final bottomBg = isFemaleTheme ? const Color(0xFFFFF3FA) : const Color(0xFFFFF4C7);
     final displayName = studentName.trim().isEmpty ? 'Superstar' : studentName.trim();
-    final message = average >= 80
-        ? 'Wow! You are shining!'
-        : 'You are growing every day!';
 
     return Container(
       decoration: BoxDecoration(
@@ -695,12 +704,6 @@ class ProgressDashboard extends StatelessWidget {
             ]),
           ),
           const SizedBox(height: 16),
-          Row(children: [
-            Expanded(child: _QuickActionCard(emoji: isFemaleTheme ? '🧸' : '📚', title: 'Add Subject', color: isFemaleTheme ? const Color(0xFFB0468F) : const Color(0xFF6658D3), background: isFemaleTheme ? const Color(0xFFFFE6F4) : const Color(0xFFF1EEFF), onTap: onAddSubject)),
-            const SizedBox(width: 12),
-            Expanded(child: _QuickActionCard(emoji: isFemaleTheme ? '🎀' : '🏆', title: 'Add Result', color: const Color(0xFFFF8A65), background: const Color(0xFFFFF0EC), onTap: onAddResult)),
-          ]),
-          const SizedBox(height: 16),
           SummaryCard(title: 'My Score', value: exams.isEmpty ? '—' : '${average.toStringAsFixed(0)}%', caption: exams.isEmpty ? 'No results for this selection' : 'Average across ${exams.length} result${exams.length == 1 ? '' : 's'}', emoji: '⭐', color: const Color(0xFFFF8A65), background: const Color(0xFFFFF0EC)),
           if (exams.isNotEmpty) ...[
           const SizedBox(height: 16),
@@ -728,7 +731,7 @@ class ProgressDashboard extends StatelessWidget {
                   const Row(children: [
                     Text('📊', style: TextStyle(fontSize: 24)),
                     SizedBox(width: 8),
-                    Text('Subject Score Chart', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Color(0xFF252438))),
+                    Text('My Results Summary', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Color(0xFF252438))),
                   ]),
                   const SizedBox(height: 16),
                   for (final item in subjectScores)
@@ -736,8 +739,14 @@ class ProgressDashboard extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 14),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                          Expanded(child: Text(item.key, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800))),
-                          Text('${item.value.toStringAsFixed(0)}%', style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF6658D3))),
+                          Expanded(
+                            child: Row(children: [
+                              Text(subjectStyle(item.key).$1, style: const TextStyle(fontSize: 18)),
+                              const SizedBox(width: 6),
+                              Expanded(child: Text(item.key, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w800, color: subjectStyle(item.key).$2))),
+                            ]),
+                          ),
+                          Text('${item.value.toStringAsFixed(0)}%', style: TextStyle(fontWeight: FontWeight.w900, color: subjectStyle(item.key).$2)),
                         ]),
                         const SizedBox(height: 7),
                         ClipRRect(
@@ -745,8 +754,8 @@ class ProgressDashboard extends StatelessWidget {
                           child: LinearProgressIndicator(
                             minHeight: 12,
                             value: (item.value.clamp(0, 100)) / 100,
-                            backgroundColor: const Color(0xFFF0EDF8),
-                            valueColor: AlwaysStoppedAnimation<Color>(item.value >= 80 ? const Color(0xFF26A69A) : item.value >= 60 ? const Color(0xFFFFB84D) : const Color(0xFFFF7A7A)),
+                            backgroundColor: subjectStyle(item.key).$3,
+                            valueColor: AlwaysStoppedAnimation<Color>(subjectStyle(item.key).$2),
                           ),
                         ),
                       ]),
@@ -755,24 +764,6 @@ class ProgressDashboard extends StatelessWidget {
               ),
             );
           }),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF4C7),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: const Color(0xFFFFDB77), width: 2),
-            ),
-            child: Row(children: [
-              Container(width: 58, height: 58, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: Center(child: Text(exams.isEmpty ? '🌱' : '🏆', style: const TextStyle(fontSize: 30)))),
-              const SizedBox(width: 14),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(message, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Color(0xFF5C4A24))),
-                const SizedBox(height: 4),
-                const Text('Keep trying. Every step makes you stronger!', style: TextStyle(fontSize: 13, color: Color(0xFF80692F))),
-              ])),
-            ]),
-          ),
           ],
           if (exams.isNotEmpty) ...[
           const SizedBox(height: 16),
@@ -811,38 +802,6 @@ class ProgressDashboard extends StatelessWidget {
   }
 }
 
-class _QuickActionCard extends StatelessWidget {
-  final String emoji;
-  final String title;
-  final Color color;
-  final Color background;
-  final VoidCallback onTap;
-
-  const _QuickActionCard({required this.emoji, required this.title, required this.color, required this.background, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: background,
-      borderRadius: BorderRadius.circular(22),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(22),
-        onTap: onTap,
-        child: Container(
-          height: 112,
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), border: Border.all(color: color.withValues(alpha: 0.18), width: 2)),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(emoji, style: const TextStyle(fontSize: 34)),
-            const SizedBox(height: 7),
-            Text(title, textAlign: TextAlign.center, style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 14)),
-          ]),
-        ),
-      ),
-    );
-  }
-}
-
 class SummaryCard extends StatelessWidget {
   final String title;
   final String value;
@@ -876,24 +835,6 @@ class SubjectsPage extends StatelessWidget {
 
   const SubjectsPage({super.key, required this.subjects, required this.exams, required this.onDelete});
 
-  (String, Color, Color) _subjectStyle(String subject) {
-    final name = subject.toLowerCase();
-    if (name.contains('math')) return ('🔢', const Color(0xFF6658D3), const Color(0xFFF1EEFF));
-    if (name.contains('science')) return ('🧪', const Color(0xFF26A69A), const Color(0xFFE7F7F4));
-    if (name.contains('buddh')) return ('🪷', const Color(0xFFB0468F), const Color(0xFFFFE6F4));
-    if (name.contains('art')) return ('🎨', const Color(0xFFFF8A65), const Color(0xFFFFF0EC));
-    if (name.contains('dance')) return ('💃', const Color(0xFFE35A8D), const Color(0xFFFFEDF5));
-    if (name.contains('music')) return ('🎵', const Color(0xFF4F86F7), const Color(0xFFEAF2FF));
-    if (name.contains('computer') || name.contains('ict') || name.contains('it')) {
-      return ('💻', const Color(0xFF0097A7), const Color(0xFFE5F9FC));
-    }
-    if (name.contains('english')) return ('🔤', const Color(0xFF7E57C2), const Color(0xFFF0EAFE));
-    if (name.contains('history')) return ('🏛️', const Color(0xFF8D6E63), const Color(0xFFF6EFEA));
-    if (name.contains('geo')) return ('🌍', const Color(0xFF2E7D32), const Color(0xFFEAF7EC));
-    if (name.contains('sport') || name.contains('pe')) return ('⚽', const Color(0xFFEF6C00), const Color(0xFFFFF1E2));
-    return ('📘', const Color(0xFF5B43C8), const Color(0xFFEDE9FF));
-  }
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -920,7 +861,7 @@ class SubjectsPage extends StatelessWidget {
               Builder(builder: (context) {
                 final subject = subjects[index];
                 final count = exams.where((exam) => exam['subject'] == subject).length;
-                final style = _subjectStyle(subject);
+                final style = subjectStyle(subject);
                 return Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
