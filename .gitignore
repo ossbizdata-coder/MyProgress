@@ -10,3 +10,9 @@
 *.jks
 *.keystore
 keystore.properties
+/.dart_tool/
+/pubspec.lock
+/build/
+/android/.gradle/
+/android/app/build/
+/android/local.properties

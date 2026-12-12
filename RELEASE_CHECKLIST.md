@@ -14,9 +14,9 @@
 - [ ] Add developer contact email and address.
 - [ ] Add app name, short description, full description, icon, feature graphic, and screenshots.
 - [ ] Replace sample launcher branding if desired before production release.
-- [ ] Run the app on Android device/emulator and verify Room storage, subject entry, mark entry, filtering, and charts.
+- [ ] Run the app on Android device/emulator and verify dashboard, navigation, subject, and examination sections.
 - [ ] Build the signed App Bundle with `deploy.sh`.
-- [ ] Upload `app/build/outputs/bundle/release/app-release.aab` to an Internal testing release.
+- [ ] Upload `build/app/outputs/bundle/release/app-release.aab` to an Internal testing release.
 - [ ] Verify Play Pre-launch Reports and fix failures.
 - [ ] Promote to Closed testing, then Production.
 

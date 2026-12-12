@@ -2,27 +2,25 @@
 
 ## Prerequisites
 
-- Android Studio with Android SDK 36
+- Flutter SDK with Android support
+- Android Studio or Android SDK command-line tools
 - JDK 17
 - An Android emulator or connected Android device
 
 ## First run
 
-1. Open Android Studio.
-2. Choose **Open**, then select `C:\dev\mobile_apps\MyProgress`.
-3. Wait for Gradle Sync to finish.
-4. Select an emulator or connected device.
-5. Click **Run**.
-
-Or run from PowerShell:
-
 ```powershell
 cd C:\dev\mobile_apps\MyProgress
-.\gradlew.bat assembleDebug
+flutter pub get
+flutter run
 ```
 
-Then install and run using Android Studio or the emulator controls.
+You can also open the project in Android Studio or VS Code and launch it with the Flutter run configuration.
 
-## Current milestone
+## Release App Bundle
 
-The app currently provides the MyProgress dashboard and navigation shell. Subject management, examinations, persistent storage, and charts are planned features.
+```bash
+./deploy.sh "Release: MyProgress"
+```
+
+The bundle is created at `build/app/outputs/bundle/release/app-release.aab`.

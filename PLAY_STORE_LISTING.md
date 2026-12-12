@@ -13,8 +13,8 @@ Record marks for every subject and organize results by academic year and term. V
 
 Features:
 • Add and manage subjects
-• Record marks, maximum marks, terms, and notes
-• View yearly and term-wise progress
+• Planned: record marks, maximum marks, terms, and notes
+• Planned: view yearly and term-wise progress
 • Compare subject performance
 • Identify strongest subjects
 • Positive, child-friendly motivational summaries

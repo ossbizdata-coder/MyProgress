@@ -11,7 +11,7 @@ if [[ "${1:-}" == "--push-only" ]]; then
 fi
 COMMIT_MSG="${1:-Auto-deploy: MyProgress update $(date +'%Y-%m-%d %H:%M:%S')}"
 
-for cmd in git java; do
+for cmd in git java flutter; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "Missing required command: $cmd"; exit 1; }
 done
 
@@ -35,8 +35,8 @@ if [[ "$PUSH_ONLY" == false ]]; then
   done
   [[ -f "$ANDROID_KEYSTORE_PATH" ]] || { echo "Keystore not found: $ANDROID_KEYSTORE_PATH"; exit 1; }
 
-  ./gradlew bundleRelease
-  BUNDLE="app/build/outputs/bundle/release/app-release.aab"
+  flutter build appbundle --release
+  BUNDLE="build/app/outputs/bundle/release/app-release.aab"
   [[ -f "$BUNDLE" ]] || { echo "App Bundle was not created: $BUNDLE"; exit 1; }
 fi
 
@@ -51,6 +51,6 @@ fi
 git push -u origin "$BRANCH"
 
 if [[ "$PUSH_ONLY" == false ]]; then
-  echo "Release App Bundle: $SCRIPT_DIR/app/build/outputs/bundle/release/app-release.aab"
+  echo "Release App Bundle: $SCRIPT_DIR/build/app/outputs/bundle/release/app-release.aab"
 fi
 echo "Pushed branch: $BRANCH"
