@@ -46,6 +46,7 @@ class MyProgressHome extends StatefulWidget {
 class _MyProgressHomeState extends State<MyProgressHome> {
   int _selectedTab = 0;
   List<String> _subjects = [];
+  List<Map<String, dynamic>> _examDefinitions = [];
   List<Map<String, dynamic>> _exams = [];
   String _selectedYear = 'Latest';
   String _selectedTerm = 'Latest';
@@ -61,15 +62,31 @@ class _MyProgressHomeState extends State<MyProgressHome> {
   Future<void> _loadData() async {
     final preferences = await SharedPreferences.getInstance();
     final examJson = preferences.getStringList('exams') ?? [];
+    final definitionJson = preferences.getStringList('exam_definitions') ?? [];
     setState(() {
       _subjects = preferences.getStringList('subjects') ?? [];
+      _examDefinitions = definitionJson.map((item) => jsonDecode(item) as Map<String, dynamic>).toList();
       _exams = examJson.map((item) {
         final exam = jsonDecode(item) as Map<String, dynamic>;
         exam['year'] ??= _currentYear;
         exam['term'] ??= 'Term 1';
         return exam;
       }).toList();
-      // Keep "Latest" selected on first load so recent results are visible.
+      if (_examDefinitions.isEmpty) {
+        final seen = <String>{};
+        for (final exam in _exams) {
+          final key = '${exam['subject']}|${exam['year']}|${exam['term']}|${exam['title']}';
+          if (seen.add(key)) {
+            _examDefinitions.add({
+              'id': 'migrated-$key',
+              'subject': exam['subject'],
+              'year': exam['year'],
+              'term': exam['term'],
+              'title': exam['title'],
+            });
+          }
+        }
+      }
     });
   }
 
@@ -82,6 +99,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
   List<String> get _yearOptions {
     final years = <String>{_currentYear};
     years.addAll(_exams.map((exam) => exam['year'].toString()));
+    years.addAll(_examDefinitions.map((exam) => exam['year'].toString()));
     final sorted = years.toList()..sort((a, b) => b.compareTo(a));
     return sorted;
   }
@@ -97,6 +115,10 @@ class _MyProgressHomeState extends State<MyProgressHome> {
   Future<void> _saveData() async {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setStringList('subjects', _subjects);
+    await preferences.setStringList(
+      'exam_definitions',
+      _examDefinitions.map((exam) => jsonEncode(exam)).toList(),
+    );
     await preferences.setStringList(
       'exams',
       _exams.map((exam) => jsonEncode(exam)).toList(),
@@ -138,15 +160,14 @@ class _MyProgressHomeState extends State<MyProgressHome> {
     setState(() {
       _subjects.remove(name);
       _exams.removeWhere((exam) => exam['subject'] == name);
+      _examDefinitions.removeWhere((exam) => exam['subject'] == name);
     });
     await _saveData();
   }
 
   Future<void> _addExam() async {
     if (_subjects.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Add a subject first')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Add a subject first')));
       setState(() => _selectedTab = 1);
       return;
     }
@@ -155,99 +176,102 @@ class _MyProgressHomeState extends State<MyProgressHome> {
     String year = _selectedYear == 'Latest' ? _currentYear : _selectedYear;
     String term = _selectedTerm == 'Latest' ? 'Term 1' : _selectedTerm;
     final titleController = TextEditingController();
-    final markController = TextEditingController();
-    final maxController = TextEditingController(text: '100');
 
-    final exam = await showDialog<Map<String, dynamic>>(
+    final definition = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Add examination'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  initialValue: subject,
-                  decoration: const InputDecoration(labelText: 'Subject'),
-                  items: _subjects.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
-                  onChanged: (value) {
-                    if (value != null) setDialogState(() => subject = value);
-                  },
-                ),
-                DropdownButtonFormField<String>(
-                  initialValue: year,
-                  decoration: const InputDecoration(labelText: 'Academic year'),
-                  items: _yearOptions.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
-                  onChanged: (value) {
-                    if (value != null) setDialogState(() => year = value);
-                  },
-                ),
-                DropdownButtonFormField<String>(
-                  initialValue: term,
-                  decoration: const InputDecoration(labelText: 'Term'),
-                  items: const ['Term 1', 'Term 2', 'Term 3']
-                      .map((item) => DropdownMenuItem(value: item, child: Text(item)))
-                      .toList(),
-                  onChanged: (value) {
-                    if (value != null) setDialogState(() => term = value);
-                  },
-                ),
-                TextField(
-                  controller: titleController,
-                  autofocus: true,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Exam name'),
-                ),
-                TextField(
-                  controller: markController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Marks obtained'),
-                ),
-                TextField(
-                  controller: maxController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Maximum marks'),
-                ),
-              ],
+          title: const Text('Add exam'),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(
+              initialValue: subject,
+              decoration: const InputDecoration(labelText: 'Subject'),
+              items: _subjects.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
+              onChanged: (value) { if (value != null) setDialogState(() => subject = value); },
             ),
-          ),
+            DropdownButtonFormField<String>(
+              initialValue: year,
+              decoration: const InputDecoration(labelText: 'Academic year'),
+              items: _yearOptions.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
+              onChanged: (value) { if (value != null) setDialogState(() => year = value); },
+            ),
+            DropdownButtonFormField<String>(
+              initialValue: term,
+              decoration: const InputDecoration(labelText: 'Term'),
+              items: const ['Term 1', 'Term 2', 'Term 3'].map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
+              onChanged: (value) { if (value != null) setDialogState(() => term = value); },
+            ),
+            TextField(controller: titleController, autofocus: true, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Exam name', hintText: 'For example: Mid Term')),
+          ])),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-            FilledButton(
-              onPressed: () {
-                final title = titleController.text.trim();
-                final mark = double.tryParse(markController.text.trim());
-                final max = double.tryParse(maxController.text.trim());
-                if (title.isEmpty || mark == null || max == null || max <= 0 || mark < 0) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Enter a name and valid marks')),
-                  );
-                  return;
-                }
-                Navigator.pop(context, {
-                  'id': DateTime.now().millisecondsSinceEpoch.toString(),
-                  'subject': subject,
-                  'year': year,
-                  'term': term,
-                  'title': title,
-                  'mark': mark,
-                  'max': max,
-                });
-              },
-              child: const Text('Add'),
-            ),
+            FilledButton(onPressed: () {
+              final title = titleController.text.trim();
+              if (title.isEmpty) return;
+              Navigator.pop(context, {'id': DateTime.now().millisecondsSinceEpoch.toString(), 'subject': subject, 'year': year, 'term': term, 'title': title});
+            }, child: const Text('Add exam')),
           ],
         ),
       ),
     );
 
-    if (exam == null) return;
+    if (definition == null) return;
     setState(() {
-      _exams.insert(0, exam);
-      _selectedYear = exam['year'].toString();
-      _selectedTerm = exam['term'].toString();
+      _examDefinitions.insert(0, definition);
+      _selectedYear = definition['year'].toString();
+      _selectedTerm = definition['term'].toString();
     });
+    await _saveData();
+  }
+
+  Future<void> _addMarks() async {
+    final available = _examDefinitions.where((exam) {
+      if (_selectedYear != 'Latest' && exam['year'].toString() != _selectedYear) return false;
+      if (_selectedTerm != 'Latest' && exam['term'].toString() != _selectedTerm) return false;
+      return true;
+    }).toList();
+
+    if (available.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Add an exam first')));
+      return;
+    }
+
+    String examId = available.first['id'].toString();
+    final markController = TextEditingController();
+    final maxController = TextEditingController(text: '100');
+
+    final result = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Add marks'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(
+              initialValue: examId,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Choose exam'),
+              items: available.map((exam) => DropdownMenuItem(value: exam['id'].toString(), child: Text('${exam['title']} • ${exam['subject']}'))).toList(),
+              onChanged: (value) { if (value != null) setDialogState(() => examId = value); },
+            ),
+            TextField(controller: markController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Marks obtained')),
+            TextField(controller: maxController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Maximum marks')),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            FilledButton(onPressed: () {
+              final mark = double.tryParse(markController.text.trim());
+              final max = double.tryParse(maxController.text.trim());
+              if (mark == null || max == null || max <= 0 || mark < 0) return;
+              final definition = available.firstWhere((exam) => exam['id'].toString() == examId);
+              Navigator.pop(context, {'id': DateTime.now().millisecondsSinceEpoch.toString(), 'examId': examId, 'subject': definition['subject'], 'year': definition['year'], 'term': definition['term'], 'title': definition['title'], 'mark': mark, 'max': max});
+            }, child: const Text('Save marks')),
+          ],
+        ),
+      ),
+    );
+
+    if (result == null) return;
+    setState(() => _exams.insert(0, result));
     await _saveData();
   }
 
@@ -269,7 +293,11 @@ class _MyProgressHomeState extends State<MyProgressHome> {
       floatingActionButton: _selectedTab == 1
           ? FloatingActionButton.extended(onPressed: _addSubject, icon: const Icon(Icons.add), label: const Text('Subject'))
           : _selectedTab == 2
-              ? FloatingActionButton.extended(onPressed: _addExam, icon: const Icon(Icons.add), label: const Text('Exam'))
+              ? Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  FloatingActionButton.extended(onPressed: _addMarks, heroTag: 'addMarks', icon: const Icon(Icons.edit_rounded), label: const Text('Add marks')),
+                  const SizedBox(height: 10),
+                  FloatingActionButton.extended(onPressed: _addExam, heroTag: 'addExam', icon: const Icon(Icons.add), label: const Text('Add exam')),
+                ])
               : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedTab,
@@ -295,7 +323,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
               )
             : _selectedTab == 1
                 ? SubjectsPage(subjects: _subjects, exams: _exams, onDelete: _deleteSubject)
-                : ExamsPage(exams: _exams, onDelete: _deleteExam),
+                : ExamsPage(definitions: _examDefinitions, exams: _exams, onDelete: _deleteExam),
       ),
     );
   }
@@ -533,41 +561,50 @@ class SubjectsPage extends StatelessWidget {
 }
 
 class ExamsPage extends StatelessWidget {
+  final List<Map<String, dynamic>> definitions;
   final List<Map<String, dynamic>> exams;
   final ValueChanged<Map<String, dynamic>> onDelete;
 
-  const ExamsPage({super.key, required this.exams, required this.onDelete});
+  const ExamsPage({super.key, required this.definitions, required this.exams, required this.onDelete});
 
   @override
   Widget build(BuildContext context) {
-    if (exams.isEmpty) {
+    if (definitions.isEmpty && exams.isEmpty) {
       return const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.assignment, size: 48, color: Color(0xFFFFB84D)),
         SizedBox(height: 12),
         Text('No examinations yet', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-        Text('Use the Exam button to add one.', style: TextStyle(color: Color(0xFF77758A))),
+        Text('Use Add exam, then Add marks.', style: TextStyle(color: Color(0xFF77758A))),
       ]));
     }
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 90),
-      itemCount: exams.length,
-      itemBuilder: (context, index) {
-        final exam = exams[index];
-        return Card(
-          child: ListTile(
-            title: Text(exam['title'].toString()),
-            subtitle: Text('${exam['subject']} • ${exam['year']} • ${exam['term']}'),
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text('${exam['mark']} / ${exam['max']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-              IconButton(
-                icon: const Icon(Icons.delete_outline),
-                tooltip: 'Delete exam',
-                onPressed: () => onDelete(exam),
-              ),
-            ]),
-          ),
-        );
-      },
-    );
+
+    final entries = <Widget>[];
+    if (definitions.isNotEmpty) {
+      entries.add(const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Exam names', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900))));
+      for (final definition in definitions) {
+        final markCount = exams.where((exam) => exam['examId'] == definition['id'] || (exam['title'] == definition['title'] && exam['subject'] == definition['subject'])).length;
+        entries.add(Card(child: ListTile(
+          leading: const CircleAvatar(child: Icon(Icons.assignment_rounded)),
+          title: Text(definition['title'].toString()),
+          subtitle: Text('${definition['subject']} • ${definition['year']} • ${definition['term']}'),
+          trailing: Text('$markCount mark${markCount == 1 ? '' : 's'}', style: const TextStyle(fontWeight: FontWeight.w700)),
+        )));
+      }
+    }
+    if (exams.isNotEmpty) {
+      entries.add(const Padding(padding: EdgeInsets.fromLTRB(0, 16, 0, 8), child: Text('Saved marks', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900))));
+      for (final exam in exams) {
+        entries.add(Card(child: ListTile(
+          title: Text(exam['title'].toString()),
+          subtitle: Text('${exam['subject']} • ${exam['year']} • ${exam['term']}'),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text('${exam['mark']} / ${exam['max']}', style: const TextStyle(fontWeight: FontWeight.bold)),
+            IconButton(icon: const Icon(Icons.delete_outline), tooltip: 'Delete marks', onPressed: () => onDelete(exam)),
+          ]),
+        )));
+      }
+    }
+
+    return ListView(padding: const EdgeInsets.fromLTRB(18, 18, 18, 110), children: entries);
   }
 }
