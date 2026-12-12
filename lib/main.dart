@@ -211,7 +211,6 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(
                   labelText: 'Enter your name',
-                  hintText: 'For example: Emma',
                 ),
                 onSubmitted: (_) {},
               ),
