@@ -16,7 +16,20 @@ class MyProgressApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6658D3)),
-        scaffoldBackgroundColor: const Color(0xFFF8F7FC),
+        scaffoldBackgroundColor: const Color(0xFFFFFBF2),
+        textTheme: ThemeData.light().textTheme.apply(fontFamily: 'sans-serif'),
+        navigationBarTheme: NavigationBarThemeData(
+          height: 78,
+          backgroundColor: Colors.white,
+          indicatorColor: const Color(0xFFFFE0A3),
+          labelTextStyle: WidgetStateProperty.resolveWith((states) {
+            return TextStyle(
+              fontSize: 13,
+              fontWeight: states.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w600,
+              color: states.contains(WidgetState.selected) ? const Color(0xFF5B43C8) : const Color(0xFF77758A),
+            );
+          }),
+        ),
       ),
       home: const MyProgressHome(),
     );
@@ -204,9 +217,9 @@ class _MyProgressHomeState extends State<MyProgressHome> {
         selectedIndex: _selectedTab,
         onDestinationSelected: (index) => setState(() => _selectedTab = index),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Progress'),
-          NavigationDestination(icon: Icon(Icons.menu_book), label: 'Subjects'),
-          NavigationDestination(icon: Icon(Icons.assignment), label: 'Exams'),
+          NavigationDestination(icon: Icon(Icons.rocket_launch_rounded), label: 'Home'),
+          NavigationDestination(icon: Icon(Icons.menu_book_rounded), label: 'Subjects'),
+          NavigationDestination(icon: Icon(Icons.celebration_rounded), label: 'Results'),
         ],
       ),
       body: SafeArea(
@@ -229,66 +242,111 @@ class ProgressDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
-      children: [
-        const Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Text(
-                "Welcome! Let's celebrate your learning.",
-                style: TextStyle(fontSize: 16, color: Color(0xFF77758A)),
-              ),
-            ),
-            CircleAvatar(
-              radius: 24,
-              backgroundColor: Color(0xFFFFD166),
-              child: Text('⭐', style: TextStyle(fontSize: 23)),
-            ),
-          ],
+    final message = exams.isEmpty
+        ? 'Ready for a new adventure!'
+        : average >= 80
+            ? 'Wow! You are shining!'
+            : 'You are growing every day!';
+
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFEAF7FF), Color(0xFFFFFBF2)],
         ),
-        const SizedBox(height: 18),
-        Row(children: [
-          Expanded(child: SummaryCard(title: 'Subjects', value: '$subjectCount', caption: subjectCount == 0 ? 'Ready to add' : 'Added', color: const Color(0xFF6658D3))),
-          const SizedBox(width: 12),
-          Expanded(child: SummaryCard(title: 'Average', value: exams.isEmpty ? '—' : '${average.toStringAsFixed(1)}%', caption: exams.isEmpty ? 'No results yet' : '${exams.length} result${exams.length == 1 ? '' : 's'}', color: const Color(0xFF26A69A))),
-        ]),
-        const SizedBox(height: 14),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Latest results', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-              const SizedBox(height: 18),
-              if (exams.isEmpty) ...[
-                const Icon(Icons.auto_awesome, color: Color(0xFFFFB84D), size: 42),
-                const SizedBox(height: 8),
-                const Text('Your first achievement is waiting', style: TextStyle(fontWeight: FontWeight.bold)),
+      ),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xFF6658D3), Color(0xFF8A7BE8)]),
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: const [BoxShadow(color: Color(0x286658D3), blurRadius: 18, offset: Offset(0, 8))],
+            ),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Hi, Superstar! 👋', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white, height: 1.1)),
+                    SizedBox(height: 8),
+                    Text('Let’s learn, play and grow!', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFFF2EEFF))),
+                  ]),
+                ),
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: const BoxDecoration(color: Color(0xFFFFD166), shape: BoxShape.circle),
+                  child: const Center(child: Text('🚀', style: TextStyle(fontSize: 38))),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(children: [
+            Expanded(child: SummaryCard(title: 'My Subjects', value: '$subjectCount', caption: subjectCount == 0 ? 'Let’s add one!' : 'Fun places to learn', emoji: '📚', color: const Color(0xFF6658D3), background: const Color(0xFFF1EEFF))),
+            const SizedBox(width: 12),
+            Expanded(child: SummaryCard(title: 'My Score', value: exams.isEmpty ? '—' : '${average.toStringAsFixed(0)}%', caption: exams.isEmpty ? 'Your journey starts!' : '${exams.length} result${exams.length == 1 ? '' : 's'}', emoji: '⭐', color: const Color(0xFFFF8A65), background: const Color(0xFFFFF0EC))),
+          ]),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF4C7),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: const Color(0xFFFFDB77), width: 2),
+            ),
+            child: Row(children: [
+              Container(width: 58, height: 58, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: Center(child: Text(exams.isEmpty ? '🌱' : '🏆', style: const TextStyle(fontSize: 30)))),
+              const SizedBox(width: 14),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(message, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Color(0xFF5C4A24))),
                 const SizedBox(height: 4),
-                const Text('Add subjects and examinations to begin your progress journey.', style: TextStyle(color: Color(0xFF77758A))),
-              ] else
-                for (final exam in exams.take(5))
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(exam['title'].toString()),
-                    subtitle: Text(exam['subject'].toString()),
-                    trailing: Text('${exam['mark']} / ${exam['max']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  ),
+                Text(exams.isEmpty ? 'Add subjects and results to begin!' : 'Keep trying. Every step makes you stronger!', style: const TextStyle(fontSize: 13, color: Color(0xFF80692F))),
+              ])),
             ]),
           ),
-        ),
-        const SizedBox(height: 14),
-        Card(color: const Color(0xFFFFF4DB), child: const Padding(padding: EdgeInsets.all(16), child: Row(children: [
-          Text('🌱', style: TextStyle(fontSize: 30)),
-          SizedBox(width: 12),
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('A bright start', style: TextStyle(fontWeight: FontWeight.bold)),
-            Text('Every little improvement matters.', style: TextStyle(color: Color(0xFF80692F))),
-          ]),
-        ]))),
-      ],
+          const SizedBox(height: 16),
+          Card(
+            elevation: 0,
+            color: Colors.white,
+            shape: RoundedRectangleBorder(side: const BorderSide(color: Color(0xFFE9E5F8)), borderRadius: BorderRadius.circular(24)),
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Row(children: [
+                  Text('🎉', style: TextStyle(fontSize: 24)),
+                  SizedBox(width: 8),
+                  Text('My Latest Fun Results', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 19, color: Color(0xFF252438))),
+                ]),
+                const SizedBox(height: 12),
+                if (exams.isEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(color: const Color(0xFFF7F5FF), borderRadius: BorderRadius.circular(18)),
+                    child: const Text('Your first result will appear here! 🌈', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF6658D3))),
+                  )
+                else
+                  for (final exam in exams.take(5))
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(color: const Color(0xFFF8F7FC), borderRadius: BorderRadius.circular(16)),
+                      child: Row(children: [
+                        const Text('✨', style: TextStyle(fontSize: 20)),
+                        const SizedBox(width: 8),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(exam['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w800)), Text(exam['subject'].toString(), style: const TextStyle(fontSize: 12, color: Color(0xFF77758A)))])),
+                        Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFE4F7E8), borderRadius: BorderRadius.circular(12)), child: Text('${exam['mark']}/${exam['max']}', style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF328B45)))),
+                      ]),
+                    ),
+              ]),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -297,18 +355,25 @@ class SummaryCard extends StatelessWidget {
   final String title;
   final String value;
   final String caption;
+  final String emoji;
   final Color color;
+  final Color background;
 
-  const SummaryCard({super.key, required this.title, required this.value, required this.caption, required this.color});
+  const SummaryCard({super.key, required this.title, required this.value, required this.caption, required this.emoji, required this.color, required this.background});
 
   @override
   Widget build(BuildContext context) {
-    return Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: const TextStyle(color: Color(0xFF77758A), fontSize: 13)),
-      const SizedBox(height: 8),
-      Text(value, style: TextStyle(color: color, fontSize: 32, fontWeight: FontWeight.bold)),
-      Text(caption, style: const TextStyle(color: Color(0xFF77758A), fontSize: 12)),
-    ])));
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(24), border: Border.all(color: color.withValues(alpha: 0.18), width: 2)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [Expanded(child: Text(title, style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w900))), Text(emoji, style: const TextStyle(fontSize: 22))]),
+        const SizedBox(height: 8),
+        Text(value, style: TextStyle(color: color, fontSize: 34, height: 1, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 7),
+        Text(caption, style: const TextStyle(color: Color(0xFF77758A), fontSize: 11, fontWeight: FontWeight.w600)),
+      ]),
+    );
   }
 }
 
