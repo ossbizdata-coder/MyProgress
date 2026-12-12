@@ -25,6 +25,8 @@ const Map<String, double> _gradeScale = {
   'S': 52,
 };
 
+const List<String> _gradeBarScale = ['C-', 'C', 'C+', 'B-', 'B', 'B+', 'A-', 'A', 'A+'];
+
 Map<String, dynamic>? parseScoreInput(String input) {
   final cleaned = input.trim().toUpperCase().replaceAll(' ', '');
   if (cleaned.isEmpty) return null;
@@ -47,6 +49,20 @@ String formatScore(Map<String, dynamic> result) {
   if (grade.isNotEmpty) return grade;
   final mark = ((result['mark'] as num?) ?? 0).toDouble();
   return '${mark.toStringAsFixed(mark % 1 == 0 ? 0 : 1)}%';
+}
+
+double scoreProgressPercent(Map<String, dynamic> result) {
+  final grade = result['grade']?.toString().trim().toUpperCase() ?? '';
+  if (grade.isNotEmpty) {
+    final index = _gradeBarScale.indexOf(grade);
+    if (index >= 0) {
+      return (index / (_gradeBarScale.length - 1)) * 100;
+    }
+    final mapped = _gradeScale[grade];
+    if (mapped != null) return mapped;
+  }
+  final mark = ((result['mark'] as num?) ?? 0).toDouble();
+  return mark.clamp(0, 100);
 }
 
 SubjectVisual _baseSubjectStyle(String subject) {
@@ -1127,7 +1143,8 @@ class SubjectsPage extends StatelessWidget {
                         )
                       else
                         ...subjectResults.map((result) {
-                          final markValue = (result['mark'] as num).toDouble();
+                          final progressValue = scoreProgressPercent(result);
+                          final hasGrade = (result['grade']?.toString().trim() ?? '').isNotEmpty;
                           return Container(
                             margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
                             padding: const EdgeInsets.all(12),
@@ -1155,11 +1172,23 @@ class SubjectsPage extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(999),
                                   child: LinearProgressIndicator(
                                     minHeight: 10,
-                                    value: (markValue.clamp(0, 100)) / 100,
+                                    value: progressValue / 100,
                                     backgroundColor: style.$3,
                                     valueColor: AlwaysStoppedAnimation<Color>(style.$2),
                                   ),
                                 ),
+                                if (hasGrade)
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 6),
+                                    child: Text(
+                                      'C-  C  C+  B-  B  B+  A-  A  A+',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: Color(0xFF77758A),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
                               ],
                             ),
                           );
