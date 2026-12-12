@@ -234,13 +234,19 @@ class ProgressDashboard extends StatelessWidget {
       children: [
         const Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('MyProgress', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF252438))),
-              SizedBox(height: 4),
-              Text("Welcome! Let's celebrate your learning.", style: TextStyle(color: Color(0xFF77758A))),
-            ]),
-            CircleAvatar(radius: 24, backgroundColor: Color(0xFFFFD166), child: Text('⭐', style: TextStyle(fontSize: 23))),
+            Expanded(
+              child: Text(
+                "Welcome! Let's celebrate your learning.",
+                style: TextStyle(fontSize: 16, color: Color(0xFF77758A)),
+              ),
+            ),
+            CircleAvatar(
+              radius: 24,
+              backgroundColor: Color(0xFFFFD166),
+              child: Text('⭐', style: TextStyle(fontSize: 23)),
+            ),
           ],
         ),
         const SizedBox(height: 18),
@@ -329,11 +335,17 @@ class SubjectsPage extends StatelessWidget {
       itemBuilder: (context, index) {
         final subject = subjects[index];
         final count = exams.where((exam) => exam['subject'] == subject).length;
-        return Card(child: ListTile(
-          leading: CircleAvatar(child: Text(subject.substring(0, 1).toUpperCase())),
-          title: Text(subject),
-          subtitle: Text('$count examination${count == 1 ? '' : 's'}'),
-          trailing: IconButton(icon: const Icon(Icons.delete_outline), tooltip: 'Delete subject', onPressed: () => onDelete(subject)),
+        return Card(
+          child: ListTile(
+            leading: CircleAvatar(child: Text(subject.substring(0, 1).toUpperCase())),
+            title: Text(subject),
+            subtitle: Text('$count examination${count == 1 ? '' : 's'}'),
+            trailing: IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: 'Delete subject',
+              onPressed: () => onDelete(subject),
+            ),
+          ),
         );
       },
     );
@@ -361,13 +373,19 @@ class ExamsPage extends StatelessWidget {
       itemCount: exams.length,
       itemBuilder: (context, index) {
         final exam = exams[index];
-        return Card(child: ListTile(
-          title: Text(exam['title'].toString()),
-          subtitle: Text(exam['subject'].toString()),
-          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text('${exam['mark']} / ${exam['max']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-            IconButton(icon: const Icon(Icons.delete_outline), tooltip: 'Delete exam', onPressed: () => onDelete(exam)),
-          ]),
+        return Card(
+          child: ListTile(
+            title: Text(exam['title'].toString()),
+            subtitle: Text(exam['subject'].toString()),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text('${exam['mark']} / ${exam['max']}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                tooltip: 'Delete exam',
+                onPressed: () => onDelete(exam),
+              ),
+            ]),
+          ),
         );
       },
     );
