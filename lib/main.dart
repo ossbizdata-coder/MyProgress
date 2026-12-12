@@ -6,7 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() => runApp(const MyProgressApp());
 
-(String, Color, Color) subjectStyle(String subject) {
+typedef SubjectVisual = (String, Color, Color);
+
+SubjectVisual _baseSubjectStyle(String subject) {
   final name = subject.toLowerCase();
   if (name.contains('math')) return ('🔢', const Color(0xFF6658D3), const Color(0xFFF1EEFF));
   if (name.contains('science') || name.contains('sci') || name.contains('scei')) {
@@ -25,6 +27,8 @@ void main() => runApp(const MyProgressApp());
   if (name.contains('history')) return ('🏛️', const Color(0xFF8D6E63), const Color(0xFFF6EFEA));
   if (name.contains('geo')) return ('🌍', const Color(0xFF2E7D32), const Color(0xFFEAF7EC));
   if (name.contains('swim')) return ('🏊', const Color(0xFF0288D1), const Color(0xFFE8F6FF));
+  if (name.contains('speech')) return ('🎤', const Color(0xFF8E24AA), const Color(0xFFF7E9FF));
+  if (name.contains('drama')) return ('🎭', const Color(0xFF5E35B1), const Color(0xFFEEE8FF));
   if (name.contains('sport') || name.contains('pe')) return ('⚽', const Color(0xFFEF6C00), const Color(0xFFFFF1E2));
 
   final fallback = <(String, Color, Color)>[
@@ -39,6 +43,62 @@ void main() => runApp(const MyProgressApp());
   ];
   final index = name.runes.fold<int>(0, (total, rune) => total + rune) % fallback.length;
   return fallback[index];
+}
+
+Map<String, SubjectVisual> buildSubjectVisuals(Iterable<String> subjects) {
+  final pool = <SubjectVisual>[
+    ('📘', const Color(0xFF5B43C8), const Color(0xFFEDE9FF)),
+    ('📗', const Color(0xFF2E7D32), const Color(0xFFEAF7EC)),
+    ('📙', const Color(0xFFEF6C00), const Color(0xFFFFF1E2)),
+    ('📕', const Color(0xFFD84315), const Color(0xFFFFECE6)),
+    ('🧠', const Color(0xFF7E57C2), const Color(0xFFF0EAFE)),
+    ('🛰️', const Color(0xFF00838F), const Color(0xFFE5F8FA)),
+    ('🌟', const Color(0xFFF9A825), const Color(0xFFFFF8E1)),
+    ('🧩', const Color(0xFF3949AB), const Color(0xFFE9EDFF)),
+    ('🧮', const Color(0xFF6D4C41), const Color(0xFFF3ECE9)),
+    ('🗺️', const Color(0xFF00897B), const Color(0xFFE6F7F4)),
+    ('🛟', const Color(0xFF039BE5), const Color(0xFFE6F6FF)),
+    ('🎬', const Color(0xFFAD1457), const Color(0xFFFFE8F2)),
+    ('📚', const Color(0xFF546E7A), const Color(0xFFEAF0F3)),
+    ('🖍️', const Color(0xFFF4511E), const Color(0xFFFFEEE8)),
+    ('🎹', const Color(0xFF1E88E5), const Color(0xFFE8F3FF)),
+  ];
+
+  String keyOf(SubjectVisual style) => '${style.$1}|${style.$2.value}|${style.$3.value}';
+
+  final result = <String, SubjectVisual>{};
+  final used = <String>{};
+  final orderedSubjects = subjects.toSet().toList()
+    ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+
+  for (final subject in orderedSubjects) {
+    final preferred = _baseSubjectStyle(subject);
+    final preferredKey = keyOf(preferred);
+    if (!used.contains(preferredKey)) {
+      result[subject] = preferred;
+      used.add(preferredKey);
+      continue;
+    }
+
+    final seed = subject.toLowerCase().runes.fold<int>(0, (sum, rune) => sum + rune);
+    for (var offset = 0; offset < pool.length; offset++) {
+      final candidate = pool[(seed + offset) % pool.length];
+      final candidateKey = keyOf(candidate);
+      if (!used.contains(candidateKey)) {
+        result[subject] = candidate;
+        used.add(candidateKey);
+        break;
+      }
+    }
+
+    result.putIfAbsent(subject, () => preferred);
+  }
+
+  return result;
+}
+
+SubjectVisual subjectStyle(String subject, Map<String, SubjectVisual> subjectVisuals) {
+  return subjectVisuals[subject] ?? _baseSubjectStyle(subject);
 }
 
 class MyProgressApp extends StatefulWidget {
@@ -682,6 +742,12 @@ class _MyProgressHomeState extends State<MyProgressHome> {
 
   @override
   Widget build(BuildContext context) {
+    final subjectsForVisuals = <String>{
+      ..._subjects,
+      ..._exams.map((exam) => exam['subject'].toString()),
+    };
+    final subjectVisuals = buildSubjectVisuals(subjectsForVisuals);
+
     return Scaffold(
       floatingActionButton: _selectedTab == 1
           ? FloatingActionButton.extended(onPressed: _addSubject, heroTag: 'addSubject', icon: const Icon(Icons.add_rounded), label: const Text('Add subject'))
@@ -713,6 +779,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                   if (availableTerms.isNotEmpty) _selectedTerm = availableTerms.first;
                 }),
                 onTermChanged: (term) => setState(() => _selectedTerm = term),
+                subjectVisuals: subjectVisuals,
               )
             : _selectedTab == 1
                 ? SubjectsPage(
@@ -721,6 +788,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                     onDelete: _deleteSubject,
                     onEditSubject: _editSubject,
                     onEditResult: _editResult,
+                    subjectVisuals: subjectVisuals,
                   )
                 : ExamsPage(exams: _exams, onDelete: _deleteExam, onEdit: _editResult),
       ),
@@ -738,6 +806,7 @@ class ProgressDashboard extends StatelessWidget {
   final List<String> termOptions;
   final ValueChanged<String> onYearChanged;
   final ValueChanged<String> onTermChanged;
+  final Map<String, SubjectVisual> subjectVisuals;
 
   const ProgressDashboard({
     super.key,
@@ -750,6 +819,7 @@ class ProgressDashboard extends StatelessWidget {
     required this.termOptions,
     required this.onYearChanged,
     required this.onTermChanged,
+    required this.subjectVisuals,
   });
 
   @override
@@ -890,16 +960,18 @@ class ProgressDashboard extends StatelessWidget {
                     for (final item in subjectScores)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 14),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        child: Builder(builder: (context) {
+                          final style = subjectStyle(item.key, subjectVisuals);
+                          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                             Expanded(
                               child: Row(children: [
-                                Text(subjectStyle(item.key).$1, style: const TextStyle(fontSize: 18)),
+                                Text(style.$1, style: const TextStyle(fontSize: 18)),
                                 const SizedBox(width: 6),
-                                Expanded(child: Text(item.key, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w800, color: subjectStyle(item.key).$2))),
+                                Expanded(child: Text(item.key, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w800, color: style.$2))),
                               ]),
                             ),
-                            Text('${item.value.toStringAsFixed(0)}%', style: TextStyle(fontWeight: FontWeight.w900, color: subjectStyle(item.key).$2)),
+                            Text('${item.value.toStringAsFixed(0)}%', style: TextStyle(fontWeight: FontWeight.w900, color: style.$2)),
                           ]),
                           const SizedBox(height: 7),
                           ClipRRect(
@@ -907,11 +979,12 @@ class ProgressDashboard extends StatelessWidget {
                             child: LinearProgressIndicator(
                               minHeight: 12,
                               value: (item.value.clamp(0, 100)) / 100,
-                              backgroundColor: subjectStyle(item.key).$3,
-                              valueColor: AlwaysStoppedAnimation<Color>(subjectStyle(item.key).$2),
+                              backgroundColor: style.$3,
+                              valueColor: AlwaysStoppedAnimation<Color>(style.$2),
                             ),
                           ),
-                        ]),
+                          ]);
+                        }),
                       ),
                 ]),
               ),
@@ -929,6 +1002,7 @@ class SubjectsPage extends StatelessWidget {
   final ValueChanged<String> onDelete;
   final ValueChanged<String> onEditSubject;
   final ValueChanged<Map<String, dynamic>> onEditResult;
+  final Map<String, SubjectVisual> subjectVisuals;
 
   const SubjectsPage({
     super.key,
@@ -937,6 +1011,7 @@ class SubjectsPage extends StatelessWidget {
     required this.onDelete,
     required this.onEditSubject,
     required this.onEditResult,
+    required this.subjectVisuals,
   });
 
   @override
@@ -966,7 +1041,7 @@ class SubjectsPage extends StatelessWidget {
                 final subject = subjects[index];
                 final subjectResults = exams.where((exam) => exam['subject'] == subject).toList();
                 final count = subjectResults.length;
-                final style = subjectStyle(subject);
+                final style = subjectStyle(subject, subjectVisuals);
                 return Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(color: style.$3, borderRadius: BorderRadius.circular(22), border: Border.all(color: style.$2.withValues(alpha: 0.18), width: 2)),
