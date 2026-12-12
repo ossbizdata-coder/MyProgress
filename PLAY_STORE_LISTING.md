@@ -9,15 +9,16 @@ Track school marks, celebrate strengths, and motivate your child's progress.
 ## Full description
 MyProgress is a simple, private academic progress tracker for children.
 
-Record marks for every subject and organize results by academic year and term. View clear charts showing overall performance, subject strengths, and recent results. Celebrate achievements and help your child stay motivated with positive progress summaries.
+Record results for every subject and organize them by year and term. View clear subject progress bars and child-friendly summaries to celebrate achievement and keep learning motivation high.
 
 Features:
 • Add and manage subjects
-• Planned: record marks, maximum marks, terms, and notes
-• Planned: view yearly and term-wise progress
-• Compare subject performance
-• Identify strongest subjects
-• Positive, child-friendly motivational summaries
+• Record marks as percentage or letter grades (C- to A+ scale)
+• View yearly and term-wise progress summaries
+• Subject-wise progress bars and performance overview
+• Positive, child-friendly visual design
+• Profile and theme settings (Girl/Boy with multiple color themes)
+• Export and import backup files for local data restore
 • Local-only storage with no account required
 
 Your family's progress data remains on the device.

@@ -14,6 +14,7 @@
 - [ ] Add developer contact email and address.
 - [ ] Add app name, short description, full description, icon, feature graphic, and screenshots.
 - [ ] Replace sample launcher branding if desired before production release.
+- [ ] Confirm backup export/import flow works on a real Android device.
 - [ ] Run the app on Android device/emulator and verify dashboard, navigation, subject, and examination sections.
 - [ ] Build the signed App Bundle with `deploy.sh`.
 - [ ] Upload `build/app/outputs/bundle/release/app-release.aab` to an Internal testing release.

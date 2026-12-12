@@ -23,4 +23,13 @@ export ANDROID_KEY_PASSWORD="..."
 
 On Windows Git Bash, use a Windows path such as `/c/secure/myprogress-release.jks` or set the matching Gradle environment value.
 
+PowerShell example:
+
+```powershell
+$env:ANDROID_KEYSTORE_PATH="C:\secure\myprogress-release.jks"
+$env:ANDROID_KEYSTORE_PASSWORD="..."
+$env:ANDROID_KEY_ALIAS="myprogress"
+$env:ANDROID_KEY_PASSWORD="..."
+```
+
 Never commit keystores or passwords.

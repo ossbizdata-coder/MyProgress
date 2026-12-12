@@ -20,7 +20,7 @@ The App is intended to be used by parents or guardians to manage their own child
 
 ## Data sharing
 
-The App does not share data with third parties. Android device backup or export functions, if enabled by the user or device, are governed by the user's device and Google account settings.
+The App does not share data with third parties. If you use the in-app backup export option, data is written to a file only when you choose to save/share it. Imported backup files are read locally on your device.
 
 ## Data deletion
 
