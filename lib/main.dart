@@ -361,6 +361,46 @@ class _MyProgressHomeState extends State<MyProgressHome> {
     await _saveData();
   }
 
+  Future<void> _editSubject(String oldName) async {
+    final controller = TextEditingController(text: oldName);
+    final updatedName = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Edit subject'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(labelText: 'Subject name'),
+          onSubmitted: (value) => Navigator.pop(context, value),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('Save')),
+        ],
+      ),
+    );
+
+    final trimmed = updatedName?.trim() ?? '';
+    if (trimmed.isEmpty || trimmed == oldName) return;
+    if (_subjects.any((subject) => subject.toLowerCase() == trimmed.toLowerCase() && subject != oldName)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('That subject already exists')));
+      return;
+    }
+
+    setState(() {
+      final index = _subjects.indexOf(oldName);
+      if (index >= 0) _subjects[index] = trimmed;
+      for (final exam in _exams) {
+        if (exam['subject'] == oldName) exam['subject'] = trimmed;
+      }
+      for (final exam in _examDefinitions) {
+        if (exam['subject'] == oldName) exam['subject'] = trimmed;
+      }
+    });
+    await _saveData();
+  }
+
   Future<void> _addExam() async {
     if (_subjects.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Add a subject first')));
@@ -536,6 +576,93 @@ class _MyProgressHomeState extends State<MyProgressHome> {
     await _saveData();
   }
 
+  Future<void> _editResult(Map<String, dynamic> result) async {
+    if (_subjects.isEmpty) return;
+    String year = result['year'].toString();
+    String term = result['term'].toString();
+    String subject = result['subject'].toString();
+    final markController = TextEditingController(text: result['mark'].toString());
+
+    final edited = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Edit result'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  initialValue: year,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Year'),
+                  items: _yearOptions.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
+                  onChanged: (value) {
+                    if (value != null) setDialogState(() => year = value);
+                  },
+                ),
+                DropdownButtonFormField<String>(
+                  initialValue: term,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Term'),
+                  items: _terms.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
+                  onChanged: (value) {
+                    if (value != null) setDialogState(() => term = value);
+                  },
+                ),
+                DropdownButtonFormField<String>(
+                  initialValue: _subjects.contains(subject) ? subject : _subjects.first,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Subject'),
+                  items: _subjects.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
+                  onChanged: (value) {
+                    if (value != null) setDialogState(() => subject = value);
+                  },
+                ),
+                TextField(
+                  controller: markController,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'Marks obtained (out of 100)'),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () {
+                final mark = double.tryParse(markController.text.trim());
+                if (mark == null || mark < 0 || mark > 100) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Enter marks between 0 and 100')),
+                  );
+                  return;
+                }
+                Navigator.pop(context, {
+                  'id': result['id'],
+                  'subject': subject,
+                  'year': year,
+                  'term': term,
+                  'title': subject,
+                  'mark': mark,
+                  'max': 100,
+                });
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (edited == null) return;
+    setState(() {
+      final index = _exams.indexWhere((item) => item['id'] == result['id']);
+      if (index >= 0) _exams[index] = edited;
+    });
+    await _saveData();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -571,8 +698,14 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                 onTermChanged: (term) => setState(() => _selectedTerm = term),
               )
             : _selectedTab == 1
-                ? SubjectsPage(subjects: _subjects, exams: _exams, onDelete: _deleteSubject)
-                : ExamsPage(exams: _exams, onDelete: _deleteExam),
+                ? SubjectsPage(
+                    subjects: _subjects,
+                    exams: _exams,
+                    onDelete: _deleteSubject,
+                    onEditSubject: _editSubject,
+                    onEditResult: _editResult,
+                  )
+                : ExamsPage(exams: _exams, onDelete: _deleteExam, onEdit: _editResult),
       ),
     );
   }
@@ -777,8 +910,17 @@ class SubjectsPage extends StatelessWidget {
   final List<String> subjects;
   final List<Map<String, dynamic>> exams;
   final ValueChanged<String> onDelete;
+  final ValueChanged<String> onEditSubject;
+  final ValueChanged<Map<String, dynamic>> onEditResult;
 
-  const SubjectsPage({super.key, required this.subjects, required this.exams, required this.onDelete});
+  const SubjectsPage({
+    super.key,
+    required this.subjects,
+    required this.exams,
+    required this.onDelete,
+    required this.onEditSubject,
+    required this.onEditResult,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -821,6 +963,7 @@ class SubjectsPage extends StatelessWidget {
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        IconButton(icon: const Icon(Icons.edit_rounded), tooltip: 'Edit subject', onPressed: () => onEditSubject(subject)),
                         IconButton(icon: const Icon(Icons.delete_outline_rounded), tooltip: 'Delete subject', onPressed: () => onDelete(subject)),
                         const Icon(Icons.expand_more_rounded),
                       ],
@@ -835,12 +978,44 @@ class SubjectsPage extends StatelessWidget {
                           ),
                         )
                       else
-                        ...subjectResults.map((result) => ListTile(
-                              contentPadding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-                              leading: const Text('📝', style: TextStyle(fontSize: 18)),
-                              title: Text('${result['mark']}%', style: TextStyle(fontWeight: FontWeight.w900, color: style.$2)),
-                              subtitle: Text('${result['year']} • ${result['term']}'),
-                            )),
+                        ...subjectResults.map((result) {
+                          final markValue = (result['mark'] as num).toDouble();
+                          return Container(
+                            margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: style.$2.withValues(alpha: 0.15)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text('${result['year']} • ${result['term']}', style: const TextStyle(fontSize: 12, color: Color(0xFF77758A))),
+                                    const Spacer(),
+                                    Text('${markValue.toStringAsFixed(markValue % 1 == 0 ? 0 : 1)}%', style: TextStyle(fontWeight: FontWeight.w900, color: style.$2)),
+                                    IconButton(
+                                      icon: const Icon(Icons.edit_rounded, size: 20),
+                                      tooltip: 'Edit result',
+                                      onPressed: () => onEditResult(result),
+                                    ),
+                                  ],
+                                ),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(999),
+                                  child: LinearProgressIndicator(
+                                    minHeight: 10,
+                                    value: (markValue.clamp(0, 100)) / 100,
+                                    backgroundColor: style.$3,
+                                    valueColor: AlwaysStoppedAnimation<Color>(style.$2),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
                     ],
                   ),
                 );
@@ -854,8 +1029,9 @@ class SubjectsPage extends StatelessWidget {
 class ExamsPage extends StatelessWidget {
   final List<Map<String, dynamic>> exams;
   final ValueChanged<Map<String, dynamic>> onDelete;
+  final ValueChanged<Map<String, dynamic>> onEdit;
 
-  const ExamsPage({super.key, required this.exams, required this.onDelete});
+  const ExamsPage({super.key, required this.exams, required this.onDelete, required this.onEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -877,6 +1053,7 @@ class ExamsPage extends StatelessWidget {
           subtitle: Text('${exam['subject']} • ${exam['year']} • ${exam['term']}'),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
             Text('${exam['mark']}%', style: const TextStyle(fontWeight: FontWeight.bold)),
+            IconButton(icon: const Icon(Icons.edit_rounded), tooltip: 'Edit marks', onPressed: () => onEdit(exam)),
             IconButton(icon: const Icon(Icons.delete_outline), tooltip: 'Delete marks', onPressed: () => onDelete(exam)),
           ]),
         )));
