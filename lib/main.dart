@@ -372,23 +372,19 @@ class _MyProgressHomeState extends State<MyProgressHome> {
   Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButton: _selectedTab == 1
-          ? FloatingActionButton.extended(onPressed: _addSubject, icon: const Icon(Icons.add), label: const Text('Subject'))
-          : _selectedTab == 2
-              ? FloatingActionButton.extended(onPressed: _addResult, heroTag: 'addResult', icon: const Icon(Icons.add_rounded), label: const Text('Add result'))
-              : null,
+          ? FloatingActionButton.extended(onPressed: _addResult, heroTag: 'addResult', icon: const Icon(Icons.add_rounded), label: const Text('Add result'))
+          : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedTab,
         onDestinationSelected: (index) => setState(() => _selectedTab = index),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.rocket_launch_rounded), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.menu_book_rounded), label: 'Subjects'),
           NavigationDestination(icon: Icon(Icons.celebration_rounded), label: 'Results'),
         ],
       ),
       body: SafeArea(
         child: _selectedTab == 0
             ? ProgressDashboard(
-                subjectCount: _filteredExams.map((exam) => exam['subject'].toString()).toSet().length,
                 average: _average,
                 exams: _filteredExams,
                 selectedYear: _selectedYear,
@@ -402,9 +398,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                 }),
                 onTermChanged: (term) => setState(() => _selectedTerm = term),
               )
-            : _selectedTab == 1
-                ? SubjectsPage(subjects: _subjects, exams: _exams, onDelete: _deleteSubject)
-                : ExamsPage(definitions: _examDefinitions, exams: _exams, onDelete: _deleteExam),
+            : ExamsPage(definitions: _examDefinitions, exams: _filteredExams, onDelete: _deleteExam),
       ),
     );
   }
@@ -436,11 +430,9 @@ class ProgressDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final message = exams.isEmpty
-        ? 'Ready for a new adventure!'
-        : average >= 80
-            ? 'Wow! You are shining!'
-            : 'You are growing every day!';
+    final message = average >= 80
+        ? 'Wow! You are shining!'
+        : 'You are growing every day!';
 
     return Container(
       decoration: const BoxDecoration(
@@ -518,6 +510,7 @@ class ProgressDashboard extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(child: SummaryCard(title: 'My Score', value: exams.isEmpty ? '—' : '${average.toStringAsFixed(0)}%', caption: exams.isEmpty ? 'Your journey starts!' : '${exams.length} result${exams.length == 1 ? '' : 's'}', emoji: '⭐', color: const Color(0xFFFF8A65), background: const Color(0xFFFFF0EC))),
           ]),
+          if (exams.isNotEmpty) ...[
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(18),
@@ -532,10 +525,12 @@ class ProgressDashboard extends StatelessWidget {
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(message, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Color(0xFF5C4A24))),
                 const SizedBox(height: 4),
-                Text(exams.isEmpty ? 'Add subjects and results to begin!' : 'Keep trying. Every step makes you stronger!', style: const TextStyle(fontSize: 13, color: Color(0xFF80692F))),
+                const Text('Keep trying. Every step makes you stronger!', style: TextStyle(fontSize: 13, color: Color(0xFF80692F))),
               ])),
             ]),
           ),
+          ],
+          if (exams.isNotEmpty) ...[
           const SizedBox(height: 16),
           Card(
             elevation: 0,
@@ -550,15 +545,7 @@ class ProgressDashboard extends StatelessWidget {
                   Text('My Latest Fun Results', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 19, color: Color(0xFF252438))),
                 ]),
                 const SizedBox(height: 12),
-                if (exams.isEmpty)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(color: const Color(0xFFF7F5FF), borderRadius: BorderRadius.circular(18)),
-                    child: const Text('Your first result will appear here! 🌈', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF6658D3))),
-                  )
-                else
-                  for (final exam in exams.take(5))
+                for (final exam in exams.take(5))
                     Container(
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -573,6 +560,7 @@ class ProgressDashboard extends StatelessWidget {
               ]),
             ),
           ),
+          ],
         ],
       ),
     );
