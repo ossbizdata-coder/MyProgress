@@ -986,18 +986,29 @@ class ProgressDashboard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Builder(builder: (context) {
-            final scores = <String, List<double>>{};
+            final groupedResults = <String, List<Map<String, dynamic>>>{};
             for (final exam in exams) {
               final subject = exam['subject'].toString();
-              final mark = (exam['mark'] as num).toDouble();
-              final max = (exam['max'] as num).toDouble();
-              if (max > 0) scores.putIfAbsent(subject, () => []).add(mark / max * 100);
+              groupedResults.putIfAbsent(subject, () => []).add(exam);
             }
-            final subjectScores = scores.entries.map((entry) {
-              final value = entry.value.reduce((a, b) => a + b) / entry.value.length;
-              return MapEntry(entry.key, value);
+
+            final subjectScores = groupedResults.entries.map((entry) {
+              final values = entry.value.map(scoreProgressPercent).toList();
+              final value = values.reduce((a, b) => a + b) / values.length;
+              final allGrade = entry.value.every((result) {
+                final grade = result['grade']?.toString().trim() ?? '';
+                return grade.isNotEmpty;
+              });
+
+              final display = allGrade
+                  ? _gradeBarScale[((value / 100) * (_gradeBarScale.length - 1))
+                      .round()
+                      .clamp(0, _gradeBarScale.length - 1)]
+                  : '${value.toStringAsFixed(0)}%';
+
+              return {'subject': entry.key, 'value': value, 'display': display};
             }).toList()
-              ..sort((a, b) => b.value.compareTo(a.value));
+              ..sort((a, b) => (b['value'] as double).compareTo(a['value'] as double));
 
             return Card(
               elevation: 0,
@@ -1033,24 +1044,27 @@ class ProgressDashboard extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 14),
                         child: Builder(builder: (context) {
-                          final style = subjectStyle(item.key, subjectVisuals);
+                          final subjectName = item['subject'].toString();
+                          final scoreValue = item['value'] as double;
+                          final scoreLabel = item['display'].toString();
+                          final style = subjectStyle(subjectName, subjectVisuals);
                           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                             Expanded(
                               child: Row(children: [
                                 Text(style.$1, style: const TextStyle(fontSize: 18)),
                                 const SizedBox(width: 6),
-                                Expanded(child: Text(item.key, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w800, color: style.$2))),
+                                Expanded(child: Text(subjectName, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w800, color: style.$2))),
                               ]),
                             ),
-                            Text('${item.value.toStringAsFixed(0)}%', style: TextStyle(fontWeight: FontWeight.w900, color: style.$2)),
+                            Text(scoreLabel, style: TextStyle(fontWeight: FontWeight.w900, color: style.$2)),
                           ]),
                           const SizedBox(height: 7),
                           ClipRRect(
                             borderRadius: BorderRadius.circular(999),
                             child: LinearProgressIndicator(
                               minHeight: 12,
-                              value: (item.value.clamp(0, 100)) / 100,
+                              value: (scoreValue.clamp(0, 100)) / 100,
                               backgroundColor: style.$3,
                               valueColor: AlwaysStoppedAnimation<Color>(style.$2),
                             ),
