@@ -863,7 +863,7 @@ class ProgressDashboard extends StatelessWidget {
                     Text('Hi, $displayName! 👋', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white, height: 1.1)),
                     const SizedBox(height: 8),
                     Text(
-                      'Learn Grow and Shine',
+                      'Lets Learn Grow and Shine..',
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFFF2EEFF)),
                     ),
                   ]),
@@ -949,7 +949,7 @@ class ProgressDashboard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: const Text(
-                        'Tip: Add subjects first, then add results to see your summary bars here.',
+                        'Add subjects first, then add results to see your summary bars here.',
                         style: TextStyle(
                           color: Color(0xFF6658D3),
                           fontWeight: FontWeight.w700,
