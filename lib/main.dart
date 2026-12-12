@@ -257,9 +257,32 @@ class _MyProgressHomeState extends State<MyProgressHome> {
 
   Future<void> _addResult() async {
     if (_subjects.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Add a subject first')));
-      setState(() => _selectedTab = 1);
-      return;
+      final controller = TextEditingController();
+      final subjectName = await showDialog<String>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Add your first subject'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(labelText: 'Subject name', hintText: 'For example: Mathematics'),
+            onSubmitted: (value) => Navigator.pop(context, value),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('Add subject')),
+          ],
+        ),
+      );
+      final trimmed = subjectName?.trim() ?? '';
+      if (trimmed.isEmpty) return;
+      if (_subjects.any((subject) => subject.toLowerCase() == trimmed.toLowerCase())) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('That subject already exists')));
+        return;
+      }
+      setState(() => _subjects.add(trimmed));
+      await _saveData();
     }
 
     String year = _selectedYear.isNotEmpty ? _selectedYear : _currentYear;
