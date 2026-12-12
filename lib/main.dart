@@ -692,7 +692,6 @@ class ProgressDashboard extends StatelessWidget {
               )),
             ]),
           ),
-          if (exams.isNotEmpty) ...[
           const SizedBox(height: 16),
           Builder(builder: (context) {
             final scores = <String, List<double>>{};
@@ -721,37 +720,53 @@ class ProgressDashboard extends StatelessWidget {
                     Text('My Results Summary', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Color(0xFF252438))),
                   ]),
                   const SizedBox(height: 16),
-                  for (final item in subjectScores)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                          Expanded(
-                            child: Row(children: [
-                              Text(subjectStyle(item.key).$1, style: const TextStyle(fontSize: 18)),
-                              const SizedBox(width: 6),
-                              Expanded(child: Text(item.key, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w800, color: subjectStyle(item.key).$2))),
-                            ]),
-                          ),
-                          Text('${item.value.toStringAsFixed(0)}%', style: TextStyle(fontWeight: FontWeight.w900, color: subjectStyle(item.key).$2)),
-                        ]),
-                        const SizedBox(height: 7),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(999),
-                          child: LinearProgressIndicator(
-                            minHeight: 12,
-                            value: (item.value.clamp(0, 100)) / 100,
-                            backgroundColor: subjectStyle(item.key).$3,
-                            valueColor: AlwaysStoppedAnimation<Color>(subjectStyle(item.key).$2),
-                          ),
+                  if (subjectScores.isEmpty)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF7F5FF),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Text(
+                        'Tip: Add subjects first, then add results to see your summary bars here.',
+                        style: TextStyle(
+                          color: Color(0xFF6658D3),
+                          fontWeight: FontWeight.w700,
                         ),
-                      ]),
-                    ),
+                      ),
+                    )
+                  else
+                    for (final item in subjectScores)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                            Expanded(
+                              child: Row(children: [
+                                Text(subjectStyle(item.key).$1, style: const TextStyle(fontSize: 18)),
+                                const SizedBox(width: 6),
+                                Expanded(child: Text(item.key, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w800, color: subjectStyle(item.key).$2))),
+                              ]),
+                            ),
+                            Text('${item.value.toStringAsFixed(0)}%', style: TextStyle(fontWeight: FontWeight.w900, color: subjectStyle(item.key).$2)),
+                          ]),
+                          const SizedBox(height: 7),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(999),
+                            child: LinearProgressIndicator(
+                              minHeight: 12,
+                              value: (item.value.clamp(0, 100)) / 100,
+                              backgroundColor: subjectStyle(item.key).$3,
+                              valueColor: AlwaysStoppedAnimation<Color>(subjectStyle(item.key).$2),
+                            ),
+                          ),
+                        ]),
+                      ),
                 ]),
               ),
             );
           }),
-          ],
         ],
       ),
     );
