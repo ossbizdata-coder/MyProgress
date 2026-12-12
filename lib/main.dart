@@ -69,9 +69,13 @@ class _MyProgressHomeState extends State<MyProgressHome> {
       _exams = examJson.map((item) {
         final exam = jsonDecode(item) as Map<String, dynamic>;
         exam['year'] ??= _currentYear;
+        exam['year'] = exam['year'].toString().split('/').first;
         exam['term'] ??= 'Term 1';
         return exam;
       }).toList();
+      for (final definition in _examDefinitions) {
+        definition['year'] = definition['year'].toString().split('/').first;
+      }
       if (_examDefinitions.isEmpty) {
         final seen = <String>{};
         for (final exam in _exams) {
@@ -100,18 +104,21 @@ class _MyProgressHomeState extends State<MyProgressHome> {
     });
   }
 
-  String get _currentYear {
-    final now = DateTime.now();
-    if (now.month >= 9) return '${now.year}/${now.year + 1}';
-    return '${now.year - 1}/$now.year';
-  }
+  String get _currentYear => DateTime.now().year.toString();
 
   List<String> get _yearOptions {
-    final years = <String>{_currentYear};
-    years.addAll(_exams.map((exam) => exam['year'].toString()));
-    years.addAll(_examDefinitions.map((exam) => exam['year'].toString()));
-    final sorted = years.toList()..sort((a, b) => b.compareTo(a));
-    return sorted;
+    final firstYear = 2020;
+    final lastYear = DateTime.now().year + 1;
+    final years = <String>{};
+    for (var year = lastYear; year >= firstYear; year--) {
+      years.add(year.toString());
+    }
+    for (final exam in <Map<String, dynamic>>[..._exams, ..._examDefinitions]) {
+      final year = exam['year'].toString().split('/').first;
+      final value = int.tryParse(year);
+      if (value != null && value >= firstYear) years.add(value.toString());
+    }
+    return years.toList()..sort((a, b) => b.compareTo(a));
   }
 
   List<String> get _termsForSelectedYear {
@@ -215,7 +222,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
             ),
             DropdownButtonFormField<String>(
               initialValue: year,
-              decoration: const InputDecoration(labelText: 'Academic year'),
+              decoration: const InputDecoration(labelText: 'Year'),
               items: _yearOptions.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
               onChanged: (value) { if (value != null) setDialogState(() => year = value); },
             ),
