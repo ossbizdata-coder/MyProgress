@@ -9,7 +9,9 @@ void main() => runApp(const MyProgressApp());
 (String, Color, Color) subjectStyle(String subject) {
   final name = subject.toLowerCase();
   if (name.contains('math')) return ('🔢', const Color(0xFF6658D3), const Color(0xFFF1EEFF));
-  if (name.contains('science')) return ('🧪', const Color(0xFF26A69A), const Color(0xFFE7F7F4));
+  if (name.contains('science') || name.contains('sci') || name.contains('scei')) {
+    return ('🧪', const Color(0xFF26A69A), const Color(0xFFE7F7F4));
+  }
   if (name.contains('buddh')) return ('🪷', const Color(0xFFB0468F), const Color(0xFFFFE6F4));
   if (name.contains('art')) return ('🎨', const Color(0xFFFF8A65), const Color(0xFFFFF0EC));
   if (name.contains('dance')) return ('💃', const Color(0xFFE35A8D), const Color(0xFFFFEDF5));
@@ -18,10 +20,25 @@ void main() => runApp(const MyProgressApp());
     return ('💻', const Color(0xFF0097A7), const Color(0xFFE5F9FC));
   }
   if (name.contains('english')) return ('🔤', const Color(0xFF7E57C2), const Color(0xFFF0EAFE));
+  if (name.contains('sinhala')) return ('📝', const Color(0xFF00897B), const Color(0xFFE6F7F4));
+  if (name.contains('tamil')) return ('📖', const Color(0xFF6D4C41), const Color(0xFFF3ECE9));
   if (name.contains('history')) return ('🏛️', const Color(0xFF8D6E63), const Color(0xFFF6EFEA));
   if (name.contains('geo')) return ('🌍', const Color(0xFF2E7D32), const Color(0xFFEAF7EC));
+  if (name.contains('swim')) return ('🏊', const Color(0xFF0288D1), const Color(0xFFE8F6FF));
   if (name.contains('sport') || name.contains('pe')) return ('⚽', const Color(0xFFEF6C00), const Color(0xFFFFF1E2));
-  return ('📘', const Color(0xFF5B43C8), const Color(0xFFEDE9FF));
+
+  final fallback = <(String, Color, Color)>[
+    ('📘', const Color(0xFF5B43C8), const Color(0xFFEDE9FF)),
+    ('📗', const Color(0xFF2E7D32), const Color(0xFFEAF7EC)),
+    ('📙', const Color(0xFFEF6C00), const Color(0xFFFFF1E2)),
+    ('📕', const Color(0xFFD84315), const Color(0xFFFFECE6)),
+    ('🧠', const Color(0xFF7E57C2), const Color(0xFFF0EAFE)),
+    ('🛰️', const Color(0xFF00838F), const Color(0xFFE5F8FA)),
+    ('🌟', const Color(0xFFF9A825), const Color(0xFFFFF8E1)),
+    ('🧩', const Color(0xFF3949AB), const Color(0xFFE9EDFF)),
+  ];
+  final index = name.runes.fold<int>(0, (total, rune) => total + rune) % fallback.length;
+  return fallback[index];
 }
 
 class MyProgressApp extends StatefulWidget {
