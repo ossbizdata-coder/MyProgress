@@ -405,7 +405,6 @@ class _MyProgressHomeState extends State<MyProgressHome> {
 }
 
 class ProgressDashboard extends StatelessWidget {
-  final int subjectCount;
   final double average;
   final List<Map<String, dynamic>> exams;
   final String selectedYear;
@@ -417,7 +416,6 @@ class ProgressDashboard extends StatelessWidget {
 
   const ProgressDashboard({
     super.key,
-    required this.subjectCount,
     required this.average,
     required this.exams,
     required this.selectedYear,
@@ -505,12 +503,60 @@ class ProgressDashboard extends StatelessWidget {
             ]),
           ),
           const SizedBox(height: 16),
-          Row(children: [
-            Expanded(child: SummaryCard(title: 'My Subjects', value: '$subjectCount', caption: subjectCount == 0 ? 'Let’s add one!' : 'Fun places to learn', emoji: '📚', color: const Color(0xFF6658D3), background: const Color(0xFFF1EEFF))),
-            const SizedBox(width: 12),
-            Expanded(child: SummaryCard(title: 'My Score', value: exams.isEmpty ? '—' : '${average.toStringAsFixed(0)}%', caption: exams.isEmpty ? 'Your journey starts!' : '${exams.length} result${exams.length == 1 ? '' : 's'}', emoji: '⭐', color: const Color(0xFFFF8A65), background: const Color(0xFFFFF0EC))),
-          ]),
+          SummaryCard(title: 'My Score', value: exams.isEmpty ? '—' : '${average.toStringAsFixed(0)}%', caption: exams.isEmpty ? 'No results for this selection' : 'Average across ${exams.length} result${exams.length == 1 ? '' : 's'}', emoji: '⭐', color: const Color(0xFFFF8A65), background: const Color(0xFFFFF0EC)),
           if (exams.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Builder(builder: (context) {
+            final scores = <String, List<double>>{};
+            for (final exam in exams) {
+              final subject = exam['subject'].toString();
+              final mark = (exam['mark'] as num).toDouble();
+              final max = (exam['max'] as num).toDouble();
+              if (max > 0) scores.putIfAbsent(subject, () => []).add(mark / max * 100);
+            }
+            final subjectScores = scores.entries.map((entry) {
+              final value = entry.value.reduce((a, b) => a + b) / entry.value.length;
+              return MapEntry(entry.key, value);
+            }).toList()
+              ..sort((a, b) => b.value.compareTo(a.value));
+
+            return Card(
+              elevation: 0,
+              color: Colors.white,
+              shape: RoundedRectangleBorder(side: const BorderSide(color: Color(0xFFE9E5F8)), borderRadius: BorderRadius.circular(24)),
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Row(children: [
+                    Text('📊', style: TextStyle(fontSize: 24)),
+                    SizedBox(width: 8),
+                    Text('Subject Score Chart', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Color(0xFF252438))),
+                  ]),
+                  const SizedBox(height: 16),
+                  for (final item in subjectScores)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                          Expanded(child: Text(item.key, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800))),
+                          Text('${item.value.toStringAsFixed(0)}%', style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF6658D3))),
+                        ]),
+                        const SizedBox(height: 7),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(999),
+                          child: LinearProgressIndicator(
+                            minHeight: 12,
+                            value: (item.value.clamp(0, 100)) / 100,
+                            backgroundColor: const Color(0xFFF0EDF8),
+                            valueColor: AlwaysStoppedAnimation<Color>(item.value >= 80 ? const Color(0xFF26A69A) : item.value >= 60 ? const Color(0xFFFFB84D) : const Color(0xFFFF7A7A)),
+                          ),
+                        ),
+                      ]),
+                    ),
+                ]),
+              ),
+            );
+          }),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(18),
