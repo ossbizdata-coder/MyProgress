@@ -184,48 +184,40 @@ class _MyProgressHomeState extends State<MyProgressHome> {
       barrierDismissible: false,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Welcome, little champion!'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Tell us about your child so we can personalize the app.',
-                  style: TextStyle(color: Color(0xFF77758A)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: controller,
+                autofocus: true,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  labelText: 'Enter your name',
+                  hintText: 'For example: Emma',
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: controller,
-                  autofocus: true,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Student name',
-                    hintText: 'For example: Emma',
+                onSubmitted: (_) {},
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: ChoiceChip(
+                      label: const Text('I am a Girl 🌸'),
+                      selected: selectedGender == 'female',
+                      onSelected: (_) => setDialogState(() => selectedGender = 'female'),
+                    ),
                   ),
-                  onSubmitted: (_) {},
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ChoiceChip(
-                        label: const Text('Girl 🌸'),
-                        selected: selectedGender == 'female',
-                        onSelected: (_) => setDialogState(() => selectedGender = 'female'),
-                      ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ChoiceChip(
+                      label: const Text('I am a Boy 🚀'),
+                      selected: selectedGender == 'male',
+                      onSelected: (_) => setDialogState(() => selectedGender = 'male'),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: ChoiceChip(
-                        label: const Text('Boy 🚀'),
-                        selected: selectedGender == 'male',
-                        onSelected: (_) => setDialogState(() => selectedGender = 'male'),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+            ],
           ),
           actions: [
             FilledButton(
@@ -884,15 +876,26 @@ class SubjectsPage extends StatelessWidget {
 
   const SubjectsPage({super.key, required this.subjects, required this.exams, required this.onDelete});
 
+  (String, Color, Color) _subjectStyle(String subject) {
+    final name = subject.toLowerCase();
+    if (name.contains('math')) return ('🔢', const Color(0xFF6658D3), const Color(0xFFF1EEFF));
+    if (name.contains('science')) return ('🧪', const Color(0xFF26A69A), const Color(0xFFE7F7F4));
+    if (name.contains('buddh')) return ('🪷', const Color(0xFFB0468F), const Color(0xFFFFE6F4));
+    if (name.contains('art')) return ('🎨', const Color(0xFFFF8A65), const Color(0xFFFFF0EC));
+    if (name.contains('dance')) return ('💃', const Color(0xFFE35A8D), const Color(0xFFFFEDF5));
+    if (name.contains('music')) return ('🎵', const Color(0xFF4F86F7), const Color(0xFFEAF2FF));
+    if (name.contains('computer') || name.contains('ict') || name.contains('it')) {
+      return ('💻', const Color(0xFF0097A7), const Color(0xFFE5F9FC));
+    }
+    if (name.contains('english')) return ('🔤', const Color(0xFF7E57C2), const Color(0xFFF0EAFE));
+    if (name.contains('history')) return ('🏛️', const Color(0xFF8D6E63), const Color(0xFFF6EFEA));
+    if (name.contains('geo')) return ('🌍', const Color(0xFF2E7D32), const Color(0xFFEAF7EC));
+    if (name.contains('sport') || name.contains('pe')) return ('⚽', const Color(0xFFEF6C00), const Color(0xFFFFF1E2));
+    return ('📘', const Color(0xFF5B43C8), const Color(0xFFEDE9FF));
+  }
+
   @override
   Widget build(BuildContext context) {
-    const colors = [
-      (Color(0xFF6658D3), Color(0xFFF1EEFF), '📚'),
-      (Color(0xFF26A69A), Color(0xFFE7F7F4), '🌈'),
-      (Color(0xFFFF8A65), Color(0xFFFFF0EC), '⭐'),
-      (Color(0xFF4F86F7), Color(0xFFEAF2FF), '🚀'),
-    ];
-
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFEAF7FF), Color(0xFFFFFBF2)]),
@@ -900,19 +903,6 @@ class SubjectsPage extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 100),
         children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFFFB84D), Color(0xFFFFCF70)]), borderRadius: BorderRadius.circular(26)),
-            child: const Row(children: [
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('My Learning World', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF5C4A24))),
-                SizedBox(height: 5),
-                Text('Add all your favourite subjects!', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF80692F))),
-              ])),
-              Text('🌟', style: TextStyle(fontSize: 42)),
-            ]),
-          ),
-          const SizedBox(height: 16),
           if (subjects.isEmpty)
             Container(
               padding: const EdgeInsets.symmetric(vertical: 44, horizontal: 18),
@@ -930,16 +920,16 @@ class SubjectsPage extends StatelessWidget {
               Builder(builder: (context) {
                 final subject = subjects[index];
                 final count = exams.where((exam) => exam['subject'] == subject).length;
-                final style = colors[index % colors.length];
+                final style = _subjectStyle(subject);
                 return Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-                  decoration: BoxDecoration(color: style.$2, borderRadius: BorderRadius.circular(22), border: Border.all(color: style.$1.withValues(alpha: 0.18), width: 2)),
+                  decoration: BoxDecoration(color: style.$3, borderRadius: BorderRadius.circular(22), border: Border.all(color: style.$2.withValues(alpha: 0.18), width: 2)),
                   child: Row(children: [
-                    Container(width: 58, height: 58, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: Center(child: Text(style.$3, style: const TextStyle(fontSize: 30)))),
+                    Container(width: 58, height: 58, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: Center(child: Text(style.$1, style: const TextStyle(fontSize: 30)))),
                     const SizedBox(width: 12),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(subject, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: style.$1)),
+                      Text(subject, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: style.$2)),
                       Text('$count result${count == 1 ? '' : 's'}', style: const TextStyle(fontSize: 12, color: Color(0xFF77758A), fontWeight: FontWeight.w600)),
                     ])),
                     IconButton(icon: const Icon(Icons.delete_outline_rounded), tooltip: 'Delete subject', onPressed: () => onDelete(subject)),
