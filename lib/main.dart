@@ -47,6 +47,10 @@ class _MyProgressHomeState extends State<MyProgressHome> {
   int _selectedTab = 0;
   List<String> _subjects = [];
   List<Map<String, dynamic>> _exams = [];
+  String _selectedYear = 'Latest';
+  String _selectedTerm = 'Latest';
+
+  static const List<String> _terms = ['Latest', 'Term 1', 'Term 2', 'Term 3'];
 
   @override
   void initState() {
@@ -59,8 +63,35 @@ class _MyProgressHomeState extends State<MyProgressHome> {
     final examJson = preferences.getStringList('exams') ?? [];
     setState(() {
       _subjects = preferences.getStringList('subjects') ?? [];
-      _exams = examJson.map((item) => jsonDecode(item) as Map<String, dynamic>).toList();
+      _exams = examJson.map((item) {
+        final exam = jsonDecode(item) as Map<String, dynamic>;
+        exam['year'] ??= _currentYear;
+        exam['term'] ??= 'Term 1';
+        return exam;
+      }).toList();
+      // Keep "Latest" selected on first load so recent results are visible.
     });
+  }
+
+  String get _currentYear {
+    final now = DateTime.now();
+    if (now.month >= 9) return '${now.year}/${now.year + 1}';
+    return '${now.year - 1}/$now.year';
+  }
+
+  List<String> get _yearOptions {
+    final years = <String>{_currentYear};
+    years.addAll(_exams.map((exam) => exam['year'].toString()));
+    final sorted = years.toList()..sort((a, b) => b.compareTo(a));
+    return sorted;
+  }
+
+  List<Map<String, dynamic>> get _filteredExams {
+    return _exams.where((exam) {
+      if (_selectedYear != 'Latest' && exam['year'].toString() != _selectedYear) return false;
+      if (_selectedTerm != 'Latest' && exam['term'].toString() != _selectedTerm) return false;
+      return true;
+    }).toList();
   }
 
   Future<void> _saveData() async {
@@ -121,6 +152,8 @@ class _MyProgressHomeState extends State<MyProgressHome> {
     }
 
     String subject = _subjects.first;
+    String year = _selectedYear == 'Latest' ? _currentYear : _selectedYear;
+    String term = _selectedTerm == 'Latest' ? 'Term 1' : _selectedTerm;
     final titleController = TextEditingController();
     final markController = TextEditingController();
     final maxController = TextEditingController(text: '100');
@@ -140,6 +173,24 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                   items: _subjects.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
                   onChanged: (value) {
                     if (value != null) setDialogState(() => subject = value);
+                  },
+                ),
+                DropdownButtonFormField<String>(
+                  initialValue: year,
+                  decoration: const InputDecoration(labelText: 'Academic year'),
+                  items: _yearOptions.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
+                  onChanged: (value) {
+                    if (value != null) setDialogState(() => year = value);
+                  },
+                ),
+                DropdownButtonFormField<String>(
+                  initialValue: term,
+                  decoration: const InputDecoration(labelText: 'Term'),
+                  items: const ['Term 1', 'Term 2', 'Term 3']
+                      .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) setDialogState(() => term = value);
                   },
                 ),
                 TextField(
@@ -177,6 +228,8 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                 Navigator.pop(context, {
                   'id': DateTime.now().millisecondsSinceEpoch.toString(),
                   'subject': subject,
+                  'year': year,
+                  'term': term,
                   'title': title,
                   'mark': mark,
                   'max': max,
@@ -190,7 +243,11 @@ class _MyProgressHomeState extends State<MyProgressHome> {
     );
 
     if (exam == null) return;
-    setState(() => _exams.insert(0, exam));
+    setState(() {
+      _exams.insert(0, exam);
+      _selectedYear = exam['year'].toString();
+      _selectedTerm = exam['term'].toString();
+    });
     await _saveData();
   }
 
@@ -200,8 +257,9 @@ class _MyProgressHomeState extends State<MyProgressHome> {
   }
 
   double get _average {
-    if (_exams.isEmpty) return 0;
-    final percentages = _exams.map((exam) => (exam['mark'] as num) / (exam['max'] as num) * 100);
+    final filtered = _filteredExams;
+    if (filtered.isEmpty) return 0;
+    final percentages = filtered.map((exam) => (exam['mark'] as num) / (exam['max'] as num) * 100);
     return percentages.reduce((a, b) => a + b) / percentages.length;
   }
 
@@ -224,7 +282,17 @@ class _MyProgressHomeState extends State<MyProgressHome> {
       ),
       body: SafeArea(
         child: _selectedTab == 0
-            ? ProgressDashboard(subjectCount: _subjects.length, average: _average, exams: _exams)
+            ? ProgressDashboard(
+                subjectCount: _filteredExams.map((exam) => exam['subject'].toString()).toSet().length,
+                average: _average,
+                exams: _filteredExams,
+                selectedYear: _selectedYear,
+                selectedTerm: _selectedTerm,
+                yearOptions: _yearOptions,
+                termOptions: _terms,
+                onYearChanged: (year) => setState(() => _selectedYear = year),
+                onTermChanged: (term) => setState(() => _selectedTerm = term),
+              )
             : _selectedTab == 1
                 ? SubjectsPage(subjects: _subjects, exams: _exams, onDelete: _deleteSubject)
                 : ExamsPage(exams: _exams, onDelete: _deleteExam),
@@ -237,8 +305,25 @@ class ProgressDashboard extends StatelessWidget {
   final int subjectCount;
   final double average;
   final List<Map<String, dynamic>> exams;
+  final String selectedYear;
+  final String selectedTerm;
+  final List<String> yearOptions;
+  final List<String> termOptions;
+  final ValueChanged<String> onYearChanged;
+  final ValueChanged<String> onTermChanged;
 
-  const ProgressDashboard({super.key, required this.subjectCount, required this.average, required this.exams});
+  const ProgressDashboard({
+    super.key,
+    required this.subjectCount,
+    required this.average,
+    required this.exams,
+    required this.selectedYear,
+    required this.selectedTerm,
+    required this.yearOptions,
+    required this.termOptions,
+    required this.onYearChanged,
+    required this.onTermChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -283,6 +368,36 @@ class ProgressDashboard extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: const Color(0xFFE8E3F5)),
+            ),
+            child: Row(children: [
+              Expanded(child: DropdownButtonFormField<String>(
+                initialValue: selectedYear,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Year', prefixIcon: Icon(Icons.calendar_month_rounded), border: InputBorder.none),
+                items: ['Latest', ...yearOptions].toSet().toList().map((year) => DropdownMenuItem(value: year, child: Text(year))).toList(),
+                onChanged: (year) {
+                  if (year != null) onYearChanged(year);
+                },
+              )),
+              const SizedBox(width: 8),
+              Expanded(child: DropdownButtonFormField<String>(
+                initialValue: selectedTerm,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Term', prefixIcon: Icon(Icons.school_rounded), border: InputBorder.none),
+                items: termOptions.map((term) => DropdownMenuItem(value: term, child: Text(term))).toList(),
+                onChanged: (term) {
+                  if (term != null) onTermChanged(term);
+                },
+              )),
+            ]),
           ),
           const SizedBox(height: 16),
           Row(children: [
@@ -441,7 +556,7 @@ class ExamsPage extends StatelessWidget {
         return Card(
           child: ListTile(
             title: Text(exam['title'].toString()),
-            subtitle: Text(exam['subject'].toString()),
+            subtitle: Text('${exam['subject']} • ${exam['year']} • ${exam['term']}'),
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
               Text('${exam['mark']} / ${exam['max']}', style: const TextStyle(fontWeight: FontWeight.bold)),
               IconButton(
