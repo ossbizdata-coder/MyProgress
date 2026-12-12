@@ -537,13 +537,6 @@ class _MyProgressHomeState extends State<MyProgressHome> {
     await _saveData();
   }
 
-  double get _average {
-    final filtered = _filteredExams;
-    if (filtered.isEmpty) return 0;
-    final percentages = filtered.map((exam) => (exam['mark'] as num) / (exam['max'] as num) * 100);
-    return percentages.reduce((a, b) => a + b) / percentages.length;
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -564,7 +557,6 @@ class _MyProgressHomeState extends State<MyProgressHome> {
       body: SafeArea(
         child: _selectedTab == 0
             ? ProgressDashboard(
-                average: _average,
                 exams: _filteredExams,
                 studentName: _studentName,
                 studentGender: _studentGender,
@@ -588,7 +580,6 @@ class _MyProgressHomeState extends State<MyProgressHome> {
 }
 
 class ProgressDashboard extends StatelessWidget {
-  final double average;
   final List<Map<String, dynamic>> exams;
   final String studentName;
   final String studentGender;
@@ -601,7 +592,6 @@ class ProgressDashboard extends StatelessWidget {
 
   const ProgressDashboard({
     super.key,
-    required this.average,
     required this.exams,
     required this.studentName,
     required this.studentGender,
@@ -703,8 +693,6 @@ class ProgressDashboard extends StatelessWidget {
               )),
             ]),
           ),
-          const SizedBox(height: 16),
-          SummaryCard(title: 'My Score', value: exams.isEmpty ? '—' : '${average.toStringAsFixed(0)}%', caption: exams.isEmpty ? 'No results for this selection' : 'Average across ${exams.length} result${exams.length == 1 ? '' : 's'}', emoji: '⭐', color: const Color(0xFFFF8A65), background: const Color(0xFFFFF0EC)),
           if (exams.isNotEmpty) ...[
           const SizedBox(height: 16),
           Builder(builder: (context) {
@@ -777,7 +765,7 @@ class ProgressDashboard extends StatelessWidget {
                 const Row(children: [
                   Text('🎉', style: TextStyle(fontSize: 24)),
                   SizedBox(width: 8),
-                  Text('My Latest Fun Results', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 19, color: Color(0xFF252438))),
+                  Text('Latest Saved Results', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 19, color: Color(0xFF252438))),
                 ]),
                 const SizedBox(height: 12),
                 for (final exam in exams.take(5))
@@ -798,32 +786,6 @@ class ProgressDashboard extends StatelessWidget {
           ],
         ],
       ),
-    );
-  }
-}
-
-class SummaryCard extends StatelessWidget {
-  final String title;
-  final String value;
-  final String caption;
-  final String emoji;
-  final Color color;
-  final Color background;
-
-  const SummaryCard({super.key, required this.title, required this.value, required this.caption, required this.emoji, required this.color, required this.background});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(24), border: Border.all(color: color.withValues(alpha: 0.18), width: 2)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [Expanded(child: Text(title, style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w900))), Text(emoji, style: const TextStyle(fontSize: 22))]),
-        const SizedBox(height: 8),
-        Text(value, style: TextStyle(color: color, fontSize: 34, height: 1, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 7),
-        Text(caption, style: const TextStyle(color: Color(0xFF77758A), fontSize: 11, fontWeight: FontWeight.w600)),
-      ]),
     );
   }
 }
