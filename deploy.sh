@@ -77,7 +77,8 @@ validate_keystore_credentials() {
   keytool -list -v \
     -keystore "$ANDROID_KEYSTORE_PATH" \
     -storepass "$ANDROID_KEYSTORE_PASSWORD" \
-    -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1
+    -alias "$ANDROID_KEY_ALIAS" \
+    -keypass "$ANDROID_KEY_PASSWORD" >/dev/null 2>&1
 }
 
 for cmd in git java flutter; do
@@ -99,14 +100,9 @@ else
 fi
 
 if [[ "$PUSH_ONLY" == false ]]; then
-  PROJECT_KEYSTORE="$SCRIPT_DIR/myprogress-upload.jks"
-  if [[ -f "$PROJECT_KEYSTORE" ]]; then
-    if command -v cygpath >/dev/null 2>&1; then
-      export ANDROID_KEYSTORE_PATH="$(cygpath -m "$PROJECT_KEYSTORE")"
-    else
-      export ANDROID_KEYSTORE_PATH="$PROJECT_KEYSTORE"
-    fi
-    echo "Using project keystore: $ANDROID_KEYSTORE_PATH"
+  if [[ -f "C:/secure/myprogress-upload.jks" ]]; then
+    export ANDROID_KEYSTORE_PATH="C:/secure/myprogress-upload.jks"
+    echo "Using original Play upload keystore: $ANDROID_KEYSTORE_PATH"
   elif [[ -z "${ANDROID_KEYSTORE_PATH:-}" ]]; then
     if [[ -f "C:/secure/myprogress-upload.jks" ]]; then
       export ANDROID_KEYSTORE_PATH="C:/secure/myprogress-upload.jks"
@@ -124,6 +120,16 @@ if [[ "$PUSH_ONLY" == false ]]; then
     fi
   fi
 
+  DPAPI_FILE="C:/secure/myprogress-upload-password.dpapi"
+  if [[ -f "$DPAPI_FILE" ]] && command -v powershell.exe >/dev/null 2>&1; then
+    PASSWORD="$(powershell.exe -NoProfile -Command '$p=(Get-Content -Raw "C:\secure\myprogress-upload-password.dpapi").Trim(); $s=ConvertTo-SecureString -String $p; [Net.NetworkCredential]::new("", $s).Password' | tr -d '\r')"
+    if [[ -n "$PASSWORD" ]]; then
+      export ANDROID_KEYSTORE_PASSWORD="$PASSWORD"
+      export ANDROID_KEY_PASSWORD="$PASSWORD"
+      echo "Using saved keystore password."
+    fi
+  fi
+
   export ANDROID_KEY_ALIAS="${ANDROID_KEY_ALIAS:-upload}"
   for var in ANDROID_KEYSTORE_PATH ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
     [[ -n "${!var:-}" ]] || { echo "Missing release signing variable: $var"; exit 1; }
@@ -131,7 +137,7 @@ if [[ "$PUSH_ONLY" == false ]]; then
   [[ -f "$ANDROID_KEYSTORE_PATH" ]] || { echo "Keystore not found: $ANDROID_KEYSTORE_PATH"; exit 1; }
   echo "Signing config -> keystore: $ANDROID_KEYSTORE_PATH | alias: $ANDROID_KEY_ALIAS"
 
-  if [[ -t 0 ]] && [[ "$ANDROID_KEYSTORE_PATH" == *"myprogress-upload.jks" ]]; then
+  if [[ -t 0 ]] && [[ "${ANDROID_KEYSTORE_PASSWORD:-}" == "" ]]; then
     read -r -s -p "Enter keystore password: " MANUAL_KEYSTORE_PASSWORD
     echo
     read -r -s -p "Enter key password (press Enter to use same): " MANUAL_KEY_PASSWORD
