@@ -1,14 +1,28 @@
 # Release signing setup
 
-## Create the Play signing keystore
+## Current Play signing keystore
+
+The upload keystore created for this project is stored outside the repository at:
+
+```text
+C:\secure\myprogress-upload.jks
+```
+
+The Windows DPAPI-protected password file is at:
+
+```text
+C:\secure\myprogress-upload-password.dpapi
+```
+
+These files are not committed to Git. Back up both the keystore and the password. Google Play App Signing is strongly recommended: preserve this upload key and let Play protect the app-signing key.
+
+## Create a replacement keystore
 
 Run this once on a secure computer:
 
 ```bash
-keytool -genkeypair -v -keystore myprogress-release.jks -alias myprogress -keyalg RSA -keysize 2048 -validity 10000
+keytool -genkeypair -v -keystore C:\secure\myprogress-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
 ```
-
-Store the `.jks` file outside the source repository. Back up the keystore and passwords securely. Google Play App Signing is strongly recommended: upload an app-signing key and let Play protect the app-signing key.
 
 ## Configure the shell
 
