@@ -11,6 +11,36 @@ void main() => runApp(const MyProgressApp());
 
 typedef SubjectVisual = (String, Color, Color);
 
+String repairStoredText(String input) {
+  var value = input;
+  for (var pass = 0; pass < 3; pass++) {
+    if (!value.contains('Ã') &&
+        !value.contains('Â') &&
+        !value.contains('â') &&
+        !value.contains('�')) {
+      break;
+    }
+    try {
+      final repaired = utf8.decode(latin1.encode(value), allowMalformed: true);
+      if (repaired == value) break;
+      value = repaired;
+    } catch (_) {
+      break;
+    }
+  }
+  return value.trim();
+}
+
+Map<String, dynamic> repairExamText(Map<String, dynamic> exam) {
+  final repaired = Map<String, dynamic>.from(exam);
+  for (final key in const ['subject', 'year', 'term', 'title', 'grade']) {
+    if (repaired[key] != null) {
+      repaired[key] = repairStoredText(repaired[key].toString());
+    }
+  }
+  return repaired;
+}
+
 class SafeAssetImage extends StatelessWidget {
   final String assetPath;
   final double? width;
@@ -433,58 +463,35 @@ class _FriendlyNavIcon extends StatelessWidget {
 
 SubjectVisual _baseSubjectStyle(String subject) {
   final name = subject.toLowerCase();
-  if (name.contains('math')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€šÃ‚Â¢', const Color(0xFF6658D3), const Color(0xFFF1EEFF));
-  if (name.contains('science') || name.contains('sci') || name.contains('scei')) {
-    return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Âª', const Color(0xFF26A69A), const Color(0xFFE7F7F4));
-  }
-  if (name.contains('buddh')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚ÂªÃƒâ€šÃ‚Â·', const Color(0xFFB0468F), const Color(0xFFFFE6F4));
-  if (name.contains('art')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â½Ãƒâ€šÃ‚Â¨', const Color(0xFFFF8A65), const Color(0xFFFFF0EC));
-  if (name.contains('dance')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢Ãƒâ€ Ã¢â‚¬â„¢', const Color(0xFFE35A8D), const Color(0xFFFFEDF5));
-  if (name.contains('music')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â½Ãƒâ€šÃ‚Âµ', const Color(0xFF4F86F7), const Color(0xFFEAF2FF));
-  if (name.contains('computer') || name.contains('ict') || name.contains('it')) {
-    return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢Ãƒâ€šÃ‚Â»', const Color(0xFF0097A7), const Color(0xFFE5F9FC));
-  }
-  if (name.contains('english')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€šÃ‚Â¤', const Color(0xFF7E57C2), const Color(0xFFF0EAFE));
-  if (name.contains('sinhala')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€šÃ‚Â', const Color(0xFF5E35B1), const Color(0xFFEEE8FF));
-  if (name.contains('tamil')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“', const Color(0xFF6D4C41), const Color(0xFFF3ECE9));
-  if (name.contains('history')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚ÂÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂºÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â', const Color(0xFF8D6E63), const Color(0xFFF6EFEA));
-  if (name.contains('geo')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€šÃ‚Â', const Color(0xFF2E7D32), const Color(0xFFEAF7EC));
-  if (name.contains('swim')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚ÂÃƒâ€¦Ã‚Â ', const Color(0xFF0288D1), const Color(0xFFE8F6FF));
-  if (name.contains('speech')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â½Ãƒâ€šÃ‚Â¤', const Color(0xFF8E24AA), const Color(0xFFF7E9FF));
-  if (name.contains('drama')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â½Ãƒâ€šÃ‚Â­', const Color(0xFF5E35B1), const Color(0xFFEEE8FF));
-  if (name.contains('sport') || name.contains('pe')) return ('ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â½', const Color(0xFFEF6C00), const Color(0xFFFFF1E2));
-
-  final fallback = <(String, Color, Color)>[
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€¹Ã…â€œ', const Color(0xFF5B43C8), const Color(0xFFEDE9FF)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â', const Color(0xFF2E7D32), const Color(0xFFEAF7EC)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢', const Color(0xFFEF6C00), const Color(0xFFFFF1E2)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢', const Color(0xFFD84315), const Color(0xFFFFECE6)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â ', const Color(0xFF7E57C2), const Color(0xFFF0EAFE)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂºÃƒâ€šÃ‚Â°ÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â', const Color(0xFF00838F), const Color(0xFFE5F8FA)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€¦Ã‚Â¸', const Color(0xFFF9A825), const Color(0xFFFFF8E1)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â©', const Color(0xFF3949AB), const Color(0xFFE9EDFF)),
-  ];
-  final index = name.runes.fold<int>(0, (total, rune) => total + rune) % fallback.length;
-  return fallback[index];
+  if (name.contains('math')) return ('', const Color(0xFF6658D3), const Color(0xFFF1EEFF));
+  if (name.contains('science') || name.contains('sci')) return ('', const Color(0xFF26A69A), const Color(0xFFE7F7F4));
+  if (name.contains('buddh')) return ('', const Color(0xFFB0468F), const Color(0xFFFFE6F4));
+  if (name.contains('art')) return ('', const Color(0xFFFF8A65), const Color(0xFFFFF0EC));
+  if (name.contains('dance')) return ('', const Color(0xFFE35A8D), const Color(0xFFFFEDF5));
+  if (name.contains('music')) return ('', const Color(0xFF4F86F7), const Color(0xFFEAF2FF));
+  if (name.contains('computer') || name.contains('ict') || name.contains('it')) return ('', const Color(0xFF0097A7), const Color(0xFFE5F9FC));
+  if (name.contains('english')) return ('', const Color(0xFF7E57C2), const Color(0xFFF0EAFE));
+  if (name.contains('sinhala')) return ('', const Color(0xFF5E35B1), const Color(0xFFEEE8FF));
+  if (name.contains('tamil')) return ('', const Color(0xFF6D4C41), const Color(0xFFF3ECE9));
+  if (name.contains('history')) return ('', const Color(0xFF8D6E63), const Color(0xFFF6EFEA));
+  if (name.contains('geo')) return ('', const Color(0xFF2E7D32), const Color(0xFFEAF7EC));
+  if (name.contains('swim')) return ('', const Color(0xFF0288D1), const Color(0xFFE8F6FF));
+  if (name.contains('speech')) return ('', const Color(0xFF8E24AA), const Color(0xFFF7E9FF));
+  if (name.contains('drama')) return ('', const Color(0xFF5E35B1), const Color(0xFFEEE8FF));
+  if (name.contains('sport') || name.contains('pe')) return ('', const Color(0xFFEF6C00), const Color(0xFFFFF1E2));
+  return ('', const Color(0xFF5B43C8), const Color(0xFFEDE9FF));
 }
 
 Map<String, SubjectVisual> buildSubjectVisuals(Iterable<String> subjects) {
   final pool = <SubjectVisual>[
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€¹Ã…â€œ', const Color(0xFF5B43C8), const Color(0xFFEDE9FF)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â', const Color(0xFF2E7D32), const Color(0xFFEAF7EC)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢', const Color(0xFFEF6C00), const Color(0xFFFFF1E2)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢', const Color(0xFFD84315), const Color(0xFFFFECE6)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â ', const Color(0xFF7E57C2), const Color(0xFFF0EAFE)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂºÃƒâ€šÃ‚Â°ÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â', const Color(0xFF00838F), const Color(0xFFE5F8FA)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€¦Ã‚Â¸', const Color(0xFFF9A825), const Color(0xFFFFF8E1)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â©', const Color(0xFF3949AB), const Color(0xFFE9EDFF)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â®', const Color(0xFF6D4C41), const Color(0xFFF3ECE9)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬ÂÃƒâ€šÃ‚ÂºÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â', const Color(0xFF00897B), const Color(0xFFE6F7F4)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂºÃƒâ€¦Ã‚Â¸', const Color(0xFF039BE5), const Color(0xFFE6F6FF)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â½Ãƒâ€šÃ‚Â¬', const Color(0xFFAD1457), const Color(0xFFFFE8F2)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€¦Ã‚Â¡', const Color(0xFF546E7A), const Color(0xFFEAF0F3)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â', const Color(0xFFF4511E), const Color(0xFFFFEEE8)),
-    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â½Ãƒâ€šÃ‚Â¹', const Color(0xFF1E88E5), const Color(0xFFE8F3FF)),
+    ('', const Color(0xFF5B43C8), const Color(0xFFEDE9FF)),
+    ('', const Color(0xFF2E7D32), const Color(0xFFEAF7EC)),
+    ('', const Color(0xFFEF6C00), const Color(0xFFFFF1E2)),
+    ('', const Color(0xFFD84315), const Color(0xFFFFECE6)),
+    ('', const Color(0xFF7E57C2), const Color(0xFFF0EAFE)),
+    ('', const Color(0xFF00838F), const Color(0xFFE5F8FA)),
+    ('', const Color(0xFFF9A825), const Color(0xFFFFF8E1)),
+    ('', const Color(0xFF3949AB), const Color(0xFFE9EDFF)),
   ];
 
   int primaryColorKey(SubjectVisual style) => style.$2.toARGB32();
@@ -551,7 +558,7 @@ class _MyProgressAppState extends State<MyProgressApp> {
     final preferences = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
-      _studentName = preferences.getString('student_name') ?? '';
+      _studentName = repairStoredText(preferences.getString('student_name') ?? '');
       _studentGender = preferences.getString('student_gender') ?? '';
       _studentTheme = preferences.getString('student_theme') ?? '';
     });
@@ -727,13 +734,20 @@ class _MyProgressHomeState extends State<MyProgressHome> {
     final examJson = preferences.getStringList('exams') ?? [];
     final definitionJson = preferences.getStringList('exam_definitions') ?? [];
     setState(() {
-      _studentName = preferences.getString('student_name') ?? _studentName;
+      _studentName = repairStoredText(preferences.getString('student_name') ?? _studentName);
       _studentGender = preferences.getString('student_gender') ?? _studentGender;
       _studentTheme = preferences.getString('student_theme') ?? _studentTheme;
-      _subjects = preferences.getStringList('subjects') ?? [];
-      _examDefinitions = definitionJson.map((item) => jsonDecode(item) as Map<String, dynamic>).toList();
+      _subjects = (preferences.getStringList('subjects') ?? [])
+          .map(repairStoredText)
+          .where((item) => item.isNotEmpty)
+          .toSet()
+          .toList();
+      _examDefinitions = definitionJson.map((item) {
+        final definition = repairExamText(jsonDecode(item) as Map<String, dynamic>);
+        return definition;
+      }).toList();
       _exams = examJson.map((item) {
-        final exam = jsonDecode(item) as Map<String, dynamic>;
+        final exam = repairExamText(jsonDecode(item) as Map<String, dynamic>);
         exam['year'] ??= _currentYear;
         exam['year'] = exam['year'].toString().split('/').first;
         exam['term'] ??= 'Term 1';
@@ -814,7 +828,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    "Let's get started! ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€¦Ã‚Â¸",
+                    "Let's get started! 👋",
                     style: TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w800,
@@ -844,7 +858,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                     children: [
                       Expanded(
                         child: ChoiceChip(
-                          label: const Text('I am a Girl ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€šÃ‚Â¸'),
+                          label: const Text('I am a Girl'),
                           selected: selectedGender == 'female',
                           showCheckmark: false,
                           visualDensity: VisualDensity.compact,
@@ -855,7 +869,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                       const SizedBox(width: 6),
                       Expanded(
                         child: ChoiceChip(
-                          label: const Text('I am a Boy ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¡ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬'),
+                          label: const Text('I am a Boy'),
                           selected: selectedGender == 'male',
                           showCheckmark: false,
                           visualDensity: VisualDensity.compact,
@@ -940,7 +954,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                   children: [
                     Expanded(
                       child: ChoiceChip(
-                        label: const Text('Girl ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€šÃ‚Â¸'),
+                        label: const Text('Girl'),
                         selected: selectedGender == 'female',
                         onSelected: (_) {
                           setDialogState(() {
@@ -953,7 +967,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: ChoiceChip(
-                        label: const Text('Boy ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¡ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬'),
+                        label: const Text('Boy'),
                         selected: selectedGender == 'male',
                         onSelected: (_) {
                           setDialogState(() {
@@ -1158,7 +1172,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
       return;
     }
 
-    final importedName = (parsed['student_name'] ?? '').toString().trim();
+    final importedName = repairStoredText((parsed['student_name'] ?? '').toString());
     final rawGender = (parsed['student_gender'] ?? '').toString().toLowerCase();
     final importedGender = (rawGender == 'female' || rawGender == 'male')
         ? rawGender
@@ -1166,7 +1180,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
     final importedTheme = normalizeThemeForGender(importedGender, (parsed['student_theme'] ?? '').toString());
     final importedSubjects = (parsed['subjects'] is List)
         ? (parsed['subjects'] as List)
-        .map((item) => item.toString().trim())
+        .map((item) => repairStoredText(item.toString()))
         .where((item) => item.isNotEmpty)
         .toSet()
         .toList()
@@ -1280,7 +1294,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
 
   Future<void> _saveData() async {
     final preferences = await SharedPreferences.getInstance();
-    await preferences.setStringList('subjects', _subjects);
+    await preferences.setStringList('subjects', _subjects.map(repairStoredText).toList());
     await preferences.setStringList(
       'exam_definitions',
       _examDefinitions.map((exam) => jsonEncode(exam)).toList(),
@@ -2159,11 +2173,11 @@ class SubjectsPage extends StatelessWidget {
                 border: Border.all(color: const Color(0xFFE8E3F5)),
               ),
               child: const Column(children: [
-                Text('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€¦Ã‚Â¡', style: TextStyle(fontSize: 58)),
+                Text('📚', style: TextStyle(fontSize: 58)),
                 SizedBox(height: 12),
                 Text('No subjects yet', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
                 SizedBox(height: 6),
-                Text('Tap ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“Add subjectÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â to begin!', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF77758A))),
+                Text('Tap "Add subject" to begin!', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF77758A))),
               ]),
             )
           else
@@ -2314,7 +2328,7 @@ class ExamsPage extends StatelessWidget {
                   const Text('No results yet', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 6),
                   const Text(
-                    'Tap ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“Add resultÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â to begin!',
+                    'Tap "Add result" to begin!',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Color(0xFF77758A)),
                   ),
@@ -2330,7 +2344,7 @@ class ExamsPage extends StatelessWidget {
       const Padding(
         padding: EdgeInsets.fromLTRB(0, 16, 0, 12),
         child: Row(children: [
-          Text('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚ÂÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦', style: TextStyle(fontSize: 24)),
+          Text('🏆', style: TextStyle(fontSize: 24)),
           SizedBox(width: 8),
           Text('Your achievements', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF29263D))),
         ]),
