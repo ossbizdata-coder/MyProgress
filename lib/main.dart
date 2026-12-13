@@ -2229,7 +2229,7 @@ class SubjectsPage extends StatelessWidget {
                                   height: 38,
                                   child: Row(
                                     children: [
-                                      Text('${result['year']} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ ${result['term']}', style: const TextStyle(fontSize: 12, color: Color(0xFF77758A))),
+                                      Text('${result['year']} • ${result['term']}', style: const TextStyle(fontSize: 12, color: Color(0xFF77758A))),
                                       const Spacer(),
                                       Text(formatScore(result), style: TextStyle(fontWeight: FontWeight.w900, color: style.$2)),
                                       IconButton(
@@ -2355,7 +2355,7 @@ class ExamsPage extends StatelessWidget {
             child: SubjectAssetIcon(subject: exam['subject'].toString(), size: 34),
           ),
           title: Text(exam['subject'].toString(), style: TextStyle(fontWeight: FontWeight.w900, color: style.$2)),
-          subtitle: Text('${exam['year']} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ ${exam['term']}', style: const TextStyle(color: Color(0xFF77758A), fontWeight: FontWeight.w600)),
+          subtitle: Text('${exam['year']} • ${exam['term']}', style: const TextStyle(color: Color(0xFF77758A), fontWeight: FontWeight.w600)),
           trailing: Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 0,
