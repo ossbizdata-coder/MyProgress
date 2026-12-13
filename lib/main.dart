@@ -433,36 +433,36 @@ class _FriendlyNavIcon extends StatelessWidget {
 
 SubjectVisual _baseSubjectStyle(String subject) {
   final name = subject.toLowerCase();
-  if (name.contains('math')) return ('🔢', const Color(0xFF6658D3), const Color(0xFFF1EEFF));
+  if (name.contains('math')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€šÃ‚Â¢', const Color(0xFF6658D3), const Color(0xFFF1EEFF));
   if (name.contains('science') || name.contains('sci') || name.contains('scei')) {
-    return ('🧪', const Color(0xFF26A69A), const Color(0xFFE7F7F4));
+    return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Âª', const Color(0xFF26A69A), const Color(0xFFE7F7F4));
   }
-  if (name.contains('buddh')) return ('🪷', const Color(0xFFB0468F), const Color(0xFFFFE6F4));
-  if (name.contains('art')) return ('🎨', const Color(0xFFFF8A65), const Color(0xFFFFF0EC));
-  if (name.contains('dance')) return ('💃', const Color(0xFFE35A8D), const Color(0xFFFFEDF5));
-  if (name.contains('music')) return ('🎵', const Color(0xFF4F86F7), const Color(0xFFEAF2FF));
+  if (name.contains('buddh')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚ÂªÃƒâ€šÃ‚Â·', const Color(0xFFB0468F), const Color(0xFFFFE6F4));
+  if (name.contains('art')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â½Ãƒâ€šÃ‚Â¨', const Color(0xFFFF8A65), const Color(0xFFFFF0EC));
+  if (name.contains('dance')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢Ãƒâ€ Ã¢â‚¬â„¢', const Color(0xFFE35A8D), const Color(0xFFFFEDF5));
+  if (name.contains('music')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â½Ãƒâ€šÃ‚Âµ', const Color(0xFF4F86F7), const Color(0xFFEAF2FF));
   if (name.contains('computer') || name.contains('ict') || name.contains('it')) {
-    return ('💻', const Color(0xFF0097A7), const Color(0xFFE5F9FC));
+    return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢Ãƒâ€šÃ‚Â»', const Color(0xFF0097A7), const Color(0xFFE5F9FC));
   }
-  if (name.contains('english')) return ('🔤', const Color(0xFF7E57C2), const Color(0xFFF0EAFE));
-  if (name.contains('sinhala')) return ('📝', const Color(0xFF5E35B1), const Color(0xFFEEE8FF));
-  if (name.contains('tamil')) return ('📖', const Color(0xFF6D4C41), const Color(0xFFF3ECE9));
-  if (name.contains('history')) return ('🏛️', const Color(0xFF8D6E63), const Color(0xFFF6EFEA));
-  if (name.contains('geo')) return ('🌍', const Color(0xFF2E7D32), const Color(0xFFEAF7EC));
-  if (name.contains('swim')) return ('🏊', const Color(0xFF0288D1), const Color(0xFFE8F6FF));
-  if (name.contains('speech')) return ('🎤', const Color(0xFF8E24AA), const Color(0xFFF7E9FF));
-  if (name.contains('drama')) return ('🎭', const Color(0xFF5E35B1), const Color(0xFFEEE8FF));
-  if (name.contains('sport') || name.contains('pe')) return ('⚽', const Color(0xFFEF6C00), const Color(0xFFFFF1E2));
+  if (name.contains('english')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€šÃ‚Â¤', const Color(0xFF7E57C2), const Color(0xFFF0EAFE));
+  if (name.contains('sinhala')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€šÃ‚Â', const Color(0xFF5E35B1), const Color(0xFFEEE8FF));
+  if (name.contains('tamil')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“', const Color(0xFF6D4C41), const Color(0xFFF3ECE9));
+  if (name.contains('history')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚ÂÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂºÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â', const Color(0xFF8D6E63), const Color(0xFFF6EFEA));
+  if (name.contains('geo')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€šÃ‚Â', const Color(0xFF2E7D32), const Color(0xFFEAF7EC));
+  if (name.contains('swim')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚ÂÃƒâ€¦Ã‚Â ', const Color(0xFF0288D1), const Color(0xFFE8F6FF));
+  if (name.contains('speech')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â½Ãƒâ€šÃ‚Â¤', const Color(0xFF8E24AA), const Color(0xFFF7E9FF));
+  if (name.contains('drama')) return ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â½Ãƒâ€šÃ‚Â­', const Color(0xFF5E35B1), const Color(0xFFEEE8FF));
+  if (name.contains('sport') || name.contains('pe')) return ('ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â½', const Color(0xFFEF6C00), const Color(0xFFFFF1E2));
 
   final fallback = <(String, Color, Color)>[
-    ('📘', const Color(0xFF5B43C8), const Color(0xFFEDE9FF)),
-    ('📗', const Color(0xFF2E7D32), const Color(0xFFEAF7EC)),
-    ('📙', const Color(0xFFEF6C00), const Color(0xFFFFF1E2)),
-    ('📕', const Color(0xFFD84315), const Color(0xFFFFECE6)),
-    ('🧠', const Color(0xFF7E57C2), const Color(0xFFF0EAFE)),
-    ('🛰️', const Color(0xFF00838F), const Color(0xFFE5F8FA)),
-    ('🌟', const Color(0xFFF9A825), const Color(0xFFFFF8E1)),
-    ('🧩', const Color(0xFF3949AB), const Color(0xFFE9EDFF)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€¹Ã…â€œ', const Color(0xFF5B43C8), const Color(0xFFEDE9FF)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â', const Color(0xFF2E7D32), const Color(0xFFEAF7EC)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢', const Color(0xFFEF6C00), const Color(0xFFFFF1E2)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢', const Color(0xFFD84315), const Color(0xFFFFECE6)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â ', const Color(0xFF7E57C2), const Color(0xFFF0EAFE)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂºÃƒâ€šÃ‚Â°ÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â', const Color(0xFF00838F), const Color(0xFFE5F8FA)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€¦Ã‚Â¸', const Color(0xFFF9A825), const Color(0xFFFFF8E1)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â©', const Color(0xFF3949AB), const Color(0xFFE9EDFF)),
   ];
   final index = name.runes.fold<int>(0, (total, rune) => total + rune) % fallback.length;
   return fallback[index];
@@ -470,21 +470,21 @@ SubjectVisual _baseSubjectStyle(String subject) {
 
 Map<String, SubjectVisual> buildSubjectVisuals(Iterable<String> subjects) {
   final pool = <SubjectVisual>[
-    ('📘', const Color(0xFF5B43C8), const Color(0xFFEDE9FF)),
-    ('📗', const Color(0xFF2E7D32), const Color(0xFFEAF7EC)),
-    ('📙', const Color(0xFFEF6C00), const Color(0xFFFFF1E2)),
-    ('📕', const Color(0xFFD84315), const Color(0xFFFFECE6)),
-    ('🧠', const Color(0xFF7E57C2), const Color(0xFFF0EAFE)),
-    ('🛰️', const Color(0xFF00838F), const Color(0xFFE5F8FA)),
-    ('🌟', const Color(0xFFF9A825), const Color(0xFFFFF8E1)),
-    ('🧩', const Color(0xFF3949AB), const Color(0xFFE9EDFF)),
-    ('🧮', const Color(0xFF6D4C41), const Color(0xFFF3ECE9)),
-    ('🗺️', const Color(0xFF00897B), const Color(0xFFE6F7F4)),
-    ('🛟', const Color(0xFF039BE5), const Color(0xFFE6F6FF)),
-    ('🎬', const Color(0xFFAD1457), const Color(0xFFFFE8F2)),
-    ('📚', const Color(0xFF546E7A), const Color(0xFFEAF0F3)),
-    ('🖍️', const Color(0xFFF4511E), const Color(0xFFFFEEE8)),
-    ('🎹', const Color(0xFF1E88E5), const Color(0xFFE8F3FF)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€¹Ã…â€œ', const Color(0xFF5B43C8), const Color(0xFFEDE9FF)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â', const Color(0xFF2E7D32), const Color(0xFFEAF7EC)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢', const Color(0xFFEF6C00), const Color(0xFFFFF1E2)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢', const Color(0xFFD84315), const Color(0xFFFFECE6)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â ', const Color(0xFF7E57C2), const Color(0xFFF0EAFE)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂºÃƒâ€šÃ‚Â°ÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â', const Color(0xFF00838F), const Color(0xFFE5F8FA)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€¦Ã‚Â¸', const Color(0xFFF9A825), const Color(0xFFFFF8E1)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â©', const Color(0xFF3949AB), const Color(0xFFE9EDFF)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â®', const Color(0xFF6D4C41), const Color(0xFFF3ECE9)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬ÂÃƒâ€šÃ‚ÂºÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â', const Color(0xFF00897B), const Color(0xFFE6F7F4)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂºÃƒâ€¦Ã‚Â¸', const Color(0xFF039BE5), const Color(0xFFE6F6FF)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â½Ãƒâ€šÃ‚Â¬', const Color(0xFFAD1457), const Color(0xFFFFE8F2)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€¦Ã‚Â¡', const Color(0xFF546E7A), const Color(0xFFEAF0F3)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â', const Color(0xFFF4511E), const Color(0xFFFFEEE8)),
+    ('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â½Ãƒâ€šÃ‚Â¹', const Color(0xFF1E88E5), const Color(0xFFE8F3FF)),
   ];
 
   int primaryColorKey(SubjectVisual style) => style.$2.toARGB32();
@@ -814,7 +814,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    "Let's get started! 🌟",
+                    "Let's get started! ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€¦Ã‚Â¸",
                     style: TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w800,
@@ -844,7 +844,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                     children: [
                       Expanded(
                         child: ChoiceChip(
-                          label: const Text('I am a Girl 🌸'),
+                          label: const Text('I am a Girl ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€šÃ‚Â¸'),
                           selected: selectedGender == 'female',
                           showCheckmark: false,
                           visualDensity: VisualDensity.compact,
@@ -855,7 +855,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                       const SizedBox(width: 6),
                       Expanded(
                         child: ChoiceChip(
-                          label: const Text('I am a Boy 🚀'),
+                          label: const Text('I am a Boy ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¡ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬'),
                           selected: selectedGender == 'male',
                           showCheckmark: false,
                           visualDensity: VisualDensity.compact,
@@ -940,7 +940,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                   children: [
                     Expanded(
                       child: ChoiceChip(
-                        label: const Text('Girl 🌸'),
+                        label: const Text('Girl ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€šÃ‚Â¸'),
                         selected: selectedGender == 'female',
                         onSelected: (_) {
                           setDialogState(() {
@@ -953,7 +953,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: ChoiceChip(
-                        label: const Text('Boy 🚀'),
+                        label: const Text('Boy ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¡ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬'),
                         selected: selectedGender == 'male',
                         onSelected: (_) {
                           setDialogState(() {
@@ -1857,7 +1857,7 @@ class ProgressDashboard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Hi $displayName, $greeting!',
+                        'Hi $displayName!',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -1870,6 +1870,7 @@ class ProgressDashboard extends StatelessWidget {
                       const SizedBox(height: 4),
                       const Text(
                         'I am your friendly progress tracker',
+                        textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -1979,10 +1980,9 @@ class ProgressDashboard extends StatelessWidget {
                     const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('🌟', style: TextStyle(fontSize: 21)),
                         SizedBox(width: 7),
                         Text(
-                          'Your Progress',
+                          'Your Overall Progress',
                           style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF252438)),
                         ),
                       ],
@@ -2159,11 +2159,11 @@ class SubjectsPage extends StatelessWidget {
                 border: Border.all(color: const Color(0xFFE8E3F5)),
               ),
               child: const Column(children: [
-                Text('📚', style: TextStyle(fontSize: 58)),
+                Text('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€¦Ã‚Â¡', style: TextStyle(fontSize: 58)),
                 SizedBox(height: 12),
                 Text('No subjects yet', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
                 SizedBox(height: 6),
-                Text('Tap “Add subject” to begin!', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF77758A))),
+                Text('Tap ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“Add subjectÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â to begin!', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF77758A))),
               ]),
             )
           else
@@ -2229,7 +2229,7 @@ class SubjectsPage extends StatelessWidget {
                                   height: 38,
                                   child: Row(
                                     children: [
-                                      Text('${result['year']} • ${result['term']}', style: const TextStyle(fontSize: 12, color: Color(0xFF77758A))),
+                                      Text('${result['year']} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ ${result['term']}', style: const TextStyle(fontSize: 12, color: Color(0xFF77758A))),
                                       const Spacer(),
                                       Text(formatScore(result), style: TextStyle(fontWeight: FontWeight.w900, color: style.$2)),
                                       IconButton(
@@ -2314,7 +2314,7 @@ class ExamsPage extends StatelessWidget {
                   const Text('No results yet', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 6),
                   const Text(
-                    'Tap “Add result” to begin!',
+                    'Tap ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“Add resultÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â to begin!',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Color(0xFF77758A)),
                   ),
@@ -2330,7 +2330,7 @@ class ExamsPage extends StatelessWidget {
       const Padding(
         padding: EdgeInsets.fromLTRB(0, 16, 0, 12),
         child: Row(children: [
-          Text('🏅', style: TextStyle(fontSize: 24)),
+          Text('ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚ÂÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦', style: TextStyle(fontSize: 24)),
           SizedBox(width: 8),
           Text('Your achievements', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF29263D))),
         ]),
@@ -2355,7 +2355,7 @@ class ExamsPage extends StatelessWidget {
             child: SubjectAssetIcon(subject: exam['subject'].toString(), size: 34),
           ),
           title: Text(exam['subject'].toString(), style: TextStyle(fontWeight: FontWeight.w900, color: style.$2)),
-          subtitle: Text('${exam['year']} • ${exam['term']}', style: const TextStyle(color: Color(0xFF77758A), fontWeight: FontWeight.w600)),
+          subtitle: Text('${exam['year']} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ ${exam['term']}', style: const TextStyle(color: Color(0xFF77758A), fontWeight: FontWeight.w600)),
           trailing: Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 0,
