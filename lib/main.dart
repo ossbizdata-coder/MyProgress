@@ -31,12 +31,22 @@ String repairStoredText(String input) {
   return value.trim();
 }
 
+String normalizeTerm(String input) {
+  final value = repairStoredText(input).toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+  final number = int.tryParse(value.replaceAll(RegExp(r'[^0-9]'), ''));
+  if (number != null && number >= 1 && number <= 3) return 'Term $number';
+  return input.trim();
+}
+
 Map<String, dynamic> repairExamText(Map<String, dynamic> exam) {
   final repaired = Map<String, dynamic>.from(exam);
-  for (final key in const ['subject', 'year', 'term', 'title', 'grade']) {
+  for (final key in const ['subject', 'year', 'title', 'grade']) {
     if (repaired[key] != null) {
       repaired[key] = repairStoredText(repaired[key].toString());
     }
+  }
+  if (repaired['term'] != null) {
+    repaired['term'] = normalizeTerm(repaired['term'].toString());
   }
   return repaired;
 }
@@ -716,7 +726,7 @@ class _MyProgressHomeState extends State<MyProgressHome> {
   List<Map<String, dynamic>> _examDefinitions = [];
   List<Map<String, dynamic>> _exams = [];
   String _selectedYear = '';
-  String _selectedTerm = '';
+  String _selectedTerm = 'Term 1';
 
   static const List<String> _terms = ['Term 1', 'Term 2', 'Term 3'];
 
@@ -1271,19 +1281,9 @@ class _MyProgressHomeState extends State<MyProgressHome> {
   }
 
   List<String> get _termsForSelectedYear {
-    final source = _examDefinitions.isNotEmpty ? _examDefinitions : _exams;
-    final terms = source
-        .where((exam) => exam['year'].toString() == _selectedYear)
-        .map((exam) => exam['term'].toString())
-        .toSet()
-        .toList();
-    terms.sort((a, b) {
-      final aNumber = int.tryParse(a.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-      final bNumber = int.tryParse(b.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-      return bNumber.compareTo(aNumber);
-    });
-    if (terms.isEmpty) return _terms;
-    return terms;
+    // Always show the complete term list on every platform. This prevents
+    // Android dropdown menus from omitting Term 2 or other valid selections.
+    return List<String>.from(_terms);
   }
 
   List<Map<String, dynamic>> get _filteredExams {
@@ -1929,10 +1929,11 @@ class ProgressDashboard extends StatelessWidget {
                   },
                 );
                 final termDropdown = DropdownButtonFormField<String>(
-                  initialValue: selectedTerm.isNotEmpty
+                  initialValue: termOptions.contains(selectedTerm)
                       ? selectedTerm
                       : (termOptions.isNotEmpty ? termOptions.first : null),
                   isExpanded: true,
+                  menuMaxHeight: 240,
                   decoration: const InputDecoration(labelText: 'Term', prefixIcon: Icon(Icons.school_rounded), border: InputBorder.none),
                   items: termOptions.map((term) => DropdownMenuItem(value: term, child: Text(term))).toList(),
                   onChanged: (term) {
